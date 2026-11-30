@@ -10,8 +10,8 @@
  *             from the scope model (ADR 0013), each with a recent work of its own
  *             (latestByAxis: a matching, so no work is shown under two lines)
  *   latest    the most recent essays of this locale (section omitted when empty)
- *   bridge    the four strata as a path, under the simplices in depth
- *             (<ft-depth-scene>), each with its guiding question and method
+ *   bridge    the four strata as a path, under the construction of one tetrahedron, a frame per step
+ *             (<ft-bridge-plate>), each with its guiding question and method
  *   teasers   lab, ontology and formulas
  *
  * Everything is static HTML and reads completely without JavaScript and with
@@ -21,7 +21,7 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LabTile from '../../components/labs/LabTile.astro';
-import SimplexScene from '../../components/chrome/SimplexScene.astro';
+import BridgePlate from '../../components/chrome/BridgePlate.astro';
 import StratumMark from '../../components/chrome/StratumMark.astro';
 import FlagsSnapshot from '../../components/labs/FlagsSnapshot.astro';
 import { siteFormulas } from '../../components/formulas/data.ts';
@@ -235,7 +235,7 @@ const feed = asset(`${localeCodec.encode(locale)}/rss.xml`);
       </h2>
       <p class="section-lede">{c('home.bridge.lede')}</p>
       <div class="bridge__scene">
-        <SimplexScene locale={locale} />
+        <BridgePlate locale={locale} />
       </div>
       <ol class="bridge" role="list">
         {bridge.map(({ stratum, spec, data }) => (

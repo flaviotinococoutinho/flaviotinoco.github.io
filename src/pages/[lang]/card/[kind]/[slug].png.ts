@@ -28,13 +28,6 @@ export async function getStaticPaths(): Promise<
     const tc = translator(common, locale);
     const tr = translator(reading, locale);
     const th = translator(chrome, locale);
-    const stratumOf = (stratum: CardInput['stratum'], bridgesTo: CardInput['stratum'] | undefined) => ({
-      stratumLabel: stratum === null ? null : tc(`strata.${stratum}`),
-      passage:
-        stratum === null || bridgesTo === undefined || bridgesTo === null
-          ? null
-          : tr('essay.bridge', { from: tc(`strata.${stratum}`), to: tc(`strata.${bridgesTo}`) }),
-    });
     const domains = (ds: readonly string[]): readonly string[] =>
       ds.slice(0, 3).map((d) => tr(`domain.${d}` as Parameters<typeof tr>[0]));
     paths.push({
@@ -48,7 +41,7 @@ export async function getStaticPaths(): Promise<
           form: null,
           stratum: null,
           stratumLabel: null,
-          passage: null,
+          seed: 'site',
           disciplines: [],
           thumbnail: null,
           bridge: STRATA.map((stratum) => ({ stratum, label: tc(`strata.${stratum}`) })),
@@ -66,7 +59,8 @@ export async function getStaticPaths(): Promise<
             siteName: tc('site.name'),
             form: tc('form.essay'),
             stratum: e.data.stratum,
-            ...stratumOf(e.data.stratum, e.data.bridgesTo),
+            stratumLabel: tc(`strata.${e.data.stratum}`),
+            seed: e.data.translationKey,
             disciplines: domains(e.data.domains),
             thumbnail: null,
             bridge: [],
@@ -85,7 +79,8 @@ export async function getStaticPaths(): Promise<
             siteName: tc('site.name'),
             form: tc('form.lab'),
             stratum: l.data.stratum,
-            ...stratumOf(l.data.stratum, undefined),
+            stratumLabel: tc(`strata.${l.data.stratum}`),
+            seed: l.data.translationKey,
             disciplines: domains(l.data.domains),
             thumbnail: thumbnail(l.data.widget),
             bridge: [],

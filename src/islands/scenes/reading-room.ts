@@ -32,7 +32,8 @@
  *   - the pixel ratio and the frame rate come from outside, below the display's.
  *
  * Colour: every colour arrives from the design tokens as sRGB and is converted to linear; lighting is
- * computed in linear light, encoded once by three's linearToOutputTexel and dithered by ±½ of an 8-bit step.
+ * computed in linear light, its highlights bent by a shoulder (finish), encoded once by three's
+ * linearToOutputTexel and dithered by ±½ of an 8-bit step.
  */
 import {
   AdditiveBlending,
@@ -208,15 +209,20 @@ varying vec3 vNormal;
 varying vec3 vLocal;
 varying vec2 vUv;
 ${NOISE}
-/* Candle: Lambert with inverse-square falloff. Window: a wrapped term, because it is an area, not a point. */
+/*
+ * The light of a room read in: little ambient, so the light has a direction and a place. By day the window is
+ * the key (a wrapped term, because it is an area, not a point) and falls off across the room, as in Hammershøi's
+ * interiors; the candle is a warm accent with a pool of its own (Lambert, inverse-square falloff softened so the
+ * pool reaches the wall), as in Georges de La Tour. At night the two trade places (uWindow, uAmbient: recolor).
+ */
 vec3 roomLight(vec3 p, vec3 n) {
   vec3 lc = uCandlePos - p;
   float dc = dot(lc, lc);
-  float c = max(dot(n, lc) * inversesqrt(dc), 0.0) / (1.0 + 1.6 * dc);
+  float c = max(dot(n, lc) * inversesqrt(dc), 0.0) / (1.0 + 0.9 * dc);
   vec3 lw = uWindowPos - p;
   float dw = dot(lw, lw);
-  float w = (0.35 + 0.65 * max(dot(n, lw) * inversesqrt(dw), 0.0)) / (1.0 + 0.12 * dw);
-  return vec3(uAmbient) + uCandleColor * (uCandle * 3.2 * c) + uWindowColor * (uWindow * w);
+  float w = (0.3 + 0.7 * max(dot(n, lw) * inversesqrt(dw), 0.0)) / (1.0 + 0.45 * dw);
+  return vec3(uAmbient) + uCandleColor * (uCandle * 3.6 * c) + uWindowColor * (uWindow * w);
 }
 /* Blinn–Phong highlight of both lights, for varnish and brass. */
 vec3 roomShine(vec3 p, vec3 n, float power) {
@@ -245,8 +251,23 @@ float vignette() {
   vec2 q = (gl_FragCoord.xy / uViewport - 0.5) * vec2(1.0, 0.8);
   return 1.0 - 0.3 * smoothstep(0.3, 0.8, length(q));
 }
+/*
+ * A shoulder for the highlights only (that of the Khronos PBR Neutral tone mapper, 2024): below the knee a colour
+ * is left exactly as lit, so the tokens keep their hue and the dark scheme its shadows (a filmic toe, such as the
+ * ACES fit's, crushed the night room to black); above it the brightest channel bends smoothly towards white, the
+ * others scaled with it so the hue holds, and the candle's pool and the window keep their gradation instead of
+ * clipping. Continuous with its first derivative at the knee.
+ */
+vec3 shoulder(vec3 c) {
+  const float knee = 0.7;
+  const float d = 1.0 - knee;
+  float peak = max(c.r, max(c.g, c.b));
+  if (peak <= knee) return c;
+  return c * ((1.0 - d * d / (peak + d - knee)) / peak);
+}
 vec4 finish(vec3 linear) {
-  vec4 o = linearToOutputTexel(vec4(linear * uBrightness * sheetShade() * vignette(), 1.0));
+  vec3 exposed = linear * uBrightness * sheetShade() * vignette() * 1.12;
+  vec4 o = linearToOutputTexel(vec4(shoulder(exposed), 1.0));
   o.rgb += (hash21(gl_FragCoord.xy) - 0.5) / 255.0;
   return o;
 }
@@ -455,7 +476,8 @@ void main() {
   vec3 haze = uGlass * mix(1.45, 1.05, uNight) * clearing + uCandleColor * (uNight * 0.22 * uCandle);
   glass = mix(glass, haze, 0.72 * fog);
   vec3 wood = uWood * (1.05 + 0.3 * stripes(q.y + 0.02 * vnoise(q * 4.0), 140.0)) * roomLight(vWorld, normalize(vNormal));
-  gl_FragColor = finish(mix(glass * uWindow, wood, frame));
+  // The glass shows the light it lets in at the brightness of a pane, not of the light it casts on the room.
+  gl_FragColor = finish(mix(glass * uWindow * 0.65, wood, frame));
 }
 `;
 
@@ -1229,8 +1251,8 @@ export const createReadingRoom = (canvas: HTMLCanvasElement, onLost: () => void)
       covers = colors.covers.map((c) => linear(new Color(), c));
       own.uNight.value = light.night ? 1 : 0;
       // By day the window carries the room; at night the candle does and the rest falls into shadow.
-      shared.uWindow.value = light.night ? 0.5 : 1.1;
-      shared.uAmbient.value = light.night ? 0.58 : 0.6;
+      shared.uWindow.value = light.night ? 0.75 : 1.7;
+      shared.uAmbient.value = light.night ? 0.5 : 0.42;
       renderer.setClearColor(own.uWall.value, 1);
       strength = light.candle;
       arrange();

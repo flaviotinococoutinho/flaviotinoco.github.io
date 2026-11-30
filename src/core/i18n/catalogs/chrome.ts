@@ -116,7 +116,8 @@ export default defineMessages({
     'prefs.shortcut.hint':
       'A tecla / abre a busca. Desligue se usa entrada por voz ou se o atalho dispara sem querer; Ctrl/⌘ K continua funcionando.',
 
-    'home.scene': 'Os quatro estratos como simplexos em profundidade: ponto, segmento, triângulo e tetraedro.',
+    'home.scene':
+      'Os quatro estratos como a construção de um tetraedro, um vértice por passo: um ponto, um segmento, um triângulo no chão e, no último passo, o sólido que se ergue dele.',
     'home.bridge.title': 'A ponte',
     'home.bridge.lede':
       'Quatro estratos, percorridos sempre no mesmo sentido. Cada passo acrescenta uma dimensão de determinação: da pergunta sem extensão ao artefato sólido.',
@@ -298,7 +299,8 @@ export default defineMessages({
     'prefs.shortcut.hint':
       'The / key opens search. Turn it off if you use speech input or trigger it by accident; Ctrl/⌘ K keeps working.',
 
-    'home.scene': 'The four strata as simplices in depth: point, segment, triangle and tetrahedron.',
+    'home.scene':
+      'The four strata as the construction of a tetrahedron, one vertex per step: a point, a segment, a triangle on the ground and, at the last step, the solid that rises from it.',
     'home.bridge.title': 'The bridge',
     'home.bridge.lede':
       'Four strata, always crossed in the same direction. Each step adds one dimension of determination: from the question without extension to the solid artefact.',

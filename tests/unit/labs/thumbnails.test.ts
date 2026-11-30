@@ -30,5 +30,7 @@ describe('thumbnails', () => {
     expect(thumbnail('sampling').shapes.map((s) => s.role)).toEqual(['axis', 'reference', 'curve', 'points']);
     expect(thumbnail('entropy').shapes.map((s) => s.role)).toEqual(['axis', 'bars']);
     expect(thumbnail('clt').shapes.map((s) => s.role)).toEqual(['axis', 'bars', 'curve']);
+    // The map in the stratum's colour, the orbit in ink over it (not the orbit in colour over a dashed map).
+    expect(thumbnail('logistic').shapes.map((s) => s.role)).toEqual(['axis', 'reference', 'curve', 'accent']);
   });
 });

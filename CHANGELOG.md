@@ -73,6 +73,17 @@ próprio frontmatter.
 
 ### Alterado
 
+- Direção de arte ([plano de 30/11/2026](docs/planos/2026-11-30-direcao-de-arte.md)): as imagens do site passam a
+  ser vistas de um só objeto, a construção do tetraedro dos estratos, um vértice por passo, em que cada aresta e face
+  guarda a cor do estrato em que nasceu (`src/core/chrome/plate.ts`, prancha axonométrica com teste de face de
+  costas e sombreamento de Lambert). A ponte da página inicial mostra quatro quadros dessa construção, um sobre cada
+  passo, e gira com a rolagem (`<ft-bridge-plate>`, efeito cinético de profundidade; parado com movimento reduzido)
+  no lugar da paralaxe (`ft-depth-scene` e `[data-depth]` saíram). Cada página de estrato tem o seu quadro como
+  emblema. Os cartões de compartilhamento desenham a prancha até o estrato da obra, numa vista própria da obra e
+  igual nas duas línguas. O cartão de laboratório desenha a miniatura com o traço na escala certa. Saiu a
+  "passagem". O título se ajusta ao comprimento e a descrição é cortada no fim de uma oração. As miniaturas mantêm o
+  traço em qualquer largura, e a do mapa logístico foi redesenhada. Na sala de leitura, a luz ganha direção e lugar
+  (a janela cai pela sala, a vela tem poça própria) e um ombro nos realces que preserva as sombras da noite.
 - Arte das páginas fora dos ensaios ([plano de 28/11/2026](docs/planos/2026-11-28-arte-e-experiencia.md)): o mapa
   da ontologia e o reticulado entram no grid (`.wide`: começam na borda do título, não na da janela); na página de
   conceito, o glifo da forma de uma obra (¶ Ensaio) fica no tamanho do rótulo e as subseções ganham espaço antes

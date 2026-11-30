@@ -1,0 +1,32 @@
+---
+/**
+ * The emblem of a stratum page: its frame of the bridge (src/core/chrome/plate.ts) — the tetrahedron built up to
+ * this stratum, inside the construction lines of what the next strata build — seen exactly as in the frame above
+ * its step on the home page. Decorative: the line under it names the stratum and its simplex in words.
+ */
+import { bridgeView, markClass, plate } from '../../core/chrome/plate.ts';
+import { STRATUM_SPECS, type Stratum } from '../../core/domain/strata.ts';
+
+export interface Props {
+  readonly stratum: Stratum;
+}
+
+const { ordinal } = STRATUM_SPECS[Astro.props.stratum];
+const marks = plate(ordinal, bridgeView(ordinal), { cx: 125, cy: 132, edge: 176, decimals: 1 });
+---
+
+<svg class="plate stratum-plate" viewBox="0 0 250 250" aria-hidden="true" focusable="false">
+  {marks.map((m) =>
+    m.kind === 'path' ? (
+      <path class={markClass(m)} data-stratum={m.stratum ?? undefined} d={m.d} />
+    ) : (
+      <circle
+        class={markClass(m)}
+        data-stratum={m.stratum ?? undefined}
+        cx={m.x.toFixed(1)}
+        cy={m.y.toFixed(1)}
+        r="5"
+      />
+    ),
+  )}
+</svg>
