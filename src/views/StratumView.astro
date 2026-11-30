@@ -16,6 +16,7 @@ import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MathAssets from '../components/MathAssets.astro';
 import StratumMark from '../components/chrome/StratumMark.astro';
+import StratumPlate from '../components/chrome/StratumPlate.astro';
 import LabTile from '../components/labs/LabTile.astro';
 import type { Locale } from '../core/domain/locale.ts';
 import { STRATA, STRATUM_SPECS, nextStratum, previousStratum, type Stratum } from '../core/domain/strata.ts';
@@ -129,9 +130,7 @@ const alternates = alternatesForAll(() => ({ kind: 'stratum', stratum }));
     </nav>
 
     <header class="stratum-head">
-      <svg class="stratum-head__glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
-        <use href={`#${spec.glyph}`}></use>
-      </svg>
+      <StratumPlate stratum={stratum} />
       <p class="stratum-head__position">
         {c('stratum.position', { n: spec.ordinal + 1, total })} · {c(`simplex.${spec.simplex}`)}
       </p>

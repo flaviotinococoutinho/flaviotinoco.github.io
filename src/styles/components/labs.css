@@ -497,27 +497,30 @@
   border-radius: 2px;
   background-color: var(--paper-sunken);
 }
+/* Line weights in CSS px whatever the thumbnail's width (a tile, a card of the index, a stratum page): the
+   drawing scales, its lines do not thicken with it. */
 .lab-thumb path {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }
 .lab-thumb__axis {
   stroke: var(--rule-strong);
-  stroke-width: 1;
+  stroke-width: 1px;
 }
 .lab-thumb__reference {
   stroke: var(--ink-muted);
-  stroke-width: 1;
-  stroke-dasharray: 4 3;
+  stroke-width: 1px;
+  stroke-dasharray: 5 4;
 }
 .lab-thumb__curve {
   stroke: var(--stratum, var(--ink));
-  stroke-width: 1.75;
+  stroke-width: 2px;
 }
 .lab-thumb__accent {
   stroke: var(--ink);
-  stroke-width: 1.25;
+  stroke-width: 1.25px;
 }
 .lab-thumb .lab-thumb__bars,
 .lab-thumb .lab-thumb__points {

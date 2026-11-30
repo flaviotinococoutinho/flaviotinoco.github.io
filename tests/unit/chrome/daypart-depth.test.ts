@@ -8,7 +8,7 @@ import {
   daypartOf,
   normaliseHour,
 } from '../../../src/core/chrome/daypart.ts';
-import { DEPTHS, depthOffset, parseDepth, progressToken, viewProgress } from '../../../src/core/chrome/depth.ts';
+import { viewProgress } from '../../../src/core/chrome/depth.ts';
 
 describe('daypart', () => {
   it('follows the documented table', () => {
@@ -51,12 +51,7 @@ describe('daypart', () => {
   });
 });
 
-describe('depth mapping', () => {
-  it('parses the closed set of depths only', () => {
-    for (const d of DEPTHS) expect(parseDepth(String(d))).toBe(d);
-    for (const bad of ['4', '-4', '1.5', '', 'x', ' ', '01', null, undefined]) expect(parseDepth(bad)).toBeNull();
-  });
-
+describe('view progress', () => {
   test.prop([
     fc.double({ min: -1e5, max: 1e5, noNaN: true }),
     fc.double({ min: 0, max: 1e5, noNaN: true }),
@@ -87,21 +82,5 @@ describe('depth mapping', () => {
   it('degenerate geometry yields the resting value', () => {
     expect(viewProgress(Number.NaN, 10, 100)).toBe(0.5);
     expect(viewProgress(0, 0, 0)).toBe(0.5);
-  });
-
-  test.prop([
-    fc.double({ min: 0, max: 1, noNaN: true }),
-    fc.constantFrom(...DEPTHS),
-    fc.double({ min: 0, max: 100, noNaN: true }),
-  ])('offset is antisymmetric about the centre and vanishes without motion', (p, d, unit) => {
-    expect(depthOffset(p, d, unit, 0) === 0).toBe(true);
-    expect(depthOffset(p, d, unit, 1) + depthOffset(1 - p, d, unit, 1)).toBeCloseTo(0, 9);
-    expect(depthOffset(0.5, d, unit, 1) === 0).toBe(true);
-  });
-
-  it('formats progress tokens with fixed precision', () => {
-    expect(progressToken(0.123456)).toBe('0.123');
-    expect(progressToken(2)).toBe('1.000');
-    expect(progressToken(-1)).toBe('0.000');
   });
 });

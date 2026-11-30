@@ -1,0 +1,55 @@
+---
+/**
+ * The bridge as one construction (src/core/chrome/plate.ts): four frames of the same tetrahedron, one above each
+ * step of the bridge. Frame k shows the simplex built up to the stratum of dimension k — a point, a segment, the
+ * triangle on the ground, the solid rising from it — inside the construction lines of what is still to come;
+ * every edge and face keeps the colour of the stratum it was born in.
+ *
+ * Drawn at build time, so it reads without JavaScript, in print and with reduced motion. Where motion is allowed,
+ * <ft-bridge-plate> turns the four frames a little as the bridge crosses the screen (the kinetic depth effect: the
+ * plans turn flat, the last frame turns as a solid), redrawing them with the same pure function.
+ *
+ * Accessibility: one image with a text alternative (role="img"); its parts are hidden from the accessibility tree,
+ * and the labelled strata follow immediately below. The colours never carry meaning alone: the steps below name
+ * each stratum with its glyph and its label.
+ */
+import { STRATA } from '../../core/domain/strata.ts';
+import type { Locale } from '../../core/domain/locale.ts';
+import { BRIDGE_VIEWBOX, bridgeFrame, bridgeView, markClass, plate } from '../../core/chrome/plate.ts';
+import chrome from '../../core/i18n/catalogs/chrome.ts';
+import { useTranslations } from '../../adapters/astro/i18n.ts';
+
+export interface Props {
+  readonly locale: Locale;
+}
+
+const c = useTranslations(chrome, Astro.props.locale);
+const frames = STRATA.map((_, i) => plate(i as 0 | 1 | 2 | 3, bridgeView(i), bridgeFrame(i)));
+---
+
+<ft-bridge-plate class="bridge-plate" role="img" aria-label={c('home.scene')}>
+  <svg
+    class="plate"
+    viewBox={`0 0 ${String(BRIDGE_VIEWBOX.width)} ${String(BRIDGE_VIEWBOX.height)}`}
+    aria-hidden="true"
+    focusable="false"
+  >
+    {frames.map((marks, i) => (
+      <g data-frame={i}>
+        {marks.map((m) =>
+          m.kind === 'path' ? (
+            <path class={markClass(m)} data-stratum={m.stratum ?? undefined} d={m.d} />
+          ) : (
+            <circle
+              class={markClass(m)}
+              data-stratum={m.stratum ?? undefined}
+              cx={m.x.toFixed(1)}
+              cy={m.y.toFixed(1)}
+              r="5"
+            />
+          ),
+        )}
+      </g>
+    ))}
+  </svg>
+</ft-bridge-plate>

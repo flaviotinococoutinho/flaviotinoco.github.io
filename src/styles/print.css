@@ -43,9 +43,6 @@
   .env {
     break-inside: avoid;
   }
-  [data-depth] {
-    translate: none !important;
-  }
   /* A closed disclosure (stretchtext, the words of a formula) prints its content where
      the browser exposes it (CSS ::details-content, Chromium ≥ 131); elsewhere only the summary. */
   details::details-content {

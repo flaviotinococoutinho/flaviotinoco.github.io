@@ -94,15 +94,21 @@ const channel = (): readonly Shape[] => {
   ];
 };
 
+/**
+ * The map is the drawing's subject (the parabola, in the stratum's colour) and y = x its reference. The orbit
+ * at r = 3.2 climbs from x₀ = 0.2 in one step and settles at once on the 2-cycle: the first period doubling on
+ * the route to chaos, drawn as a step and a rectangle (the cycle's two values), legible at a tile's size.
+ */
 const logistic = (): readonly Shape[] => {
-  const r = 3.7;
+  const r = 3.2;
   const sx = linearScale(0, 1, (W - H) / 2 + PAD, (W + H) / 2 - PAD);
   const sy = yScale(0, 1);
-  const web = cobwebPoints(logisticOrbit(r, 0.2, 24));
+  const web = cobwebPoints(logisticOrbit(r, 0.2, 6));
   return [
-    { role: 'axis', d: polylinePath([0, 1], [0, 1], sx, sy, options) },
-    { role: 'reference', d: functionPath((x) => logisticStep(r, x), 0, 1, 81, sx, sy, options) },
-    { role: 'curve', d: polylinePath(web.xs, web.ys, sx, sy, options) },
+    { role: 'axis', d: polylinePath([0, 1], [0, 0], sx, sy, options) },
+    { role: 'reference', d: polylinePath([0, 1], [0, 1], sx, sy, options) },
+    { role: 'curve', d: functionPath((x) => logisticStep(r, x), 0, 1, 81, sx, sy, options) },
+    { role: 'accent', d: polylinePath(web.xs, web.ys, sx, sy, options) },
   ];
 };
 
