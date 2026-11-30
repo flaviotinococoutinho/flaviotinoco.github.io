@@ -1,6 +1,6 @@
 # Revisão da entrega — 21/10/2026
 
-- Status: em execução (atualizado às 06:50 de 21/10/2026; ver §9)
+- Status: executado e mesclado ([PR #32](https://github.com/flaviotinococoutinho/flaviotinoco.github.io/pull/32), 21/10/2026)
 - Autor: Flávio Tinoco
 - Relacionados: issues #7, #8, #22, #23, #26; ADR 0005, ADR 0008; `docs/arquitetura.md`;
   `scripts/lib/budgets.ts`

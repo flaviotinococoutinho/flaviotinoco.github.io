@@ -28,7 +28,6 @@ export default defineMessages({
     'formula.conceptOf': 'Notação do conceito',
     'formula.concepts': 'Conceitos relacionados',
     'formula.sources': 'Fontes',
-    'formula.facets': 'Estrato e domínios',
     'formula.back': 'Todas as fórmulas',
   },
   en: {
@@ -57,7 +56,6 @@ export default defineMessages({
     'formula.conceptOf': 'Notation of the concept',
     'formula.concepts': 'Related concepts',
     'formula.sources': 'Sources',
-    'formula.facets': 'Stratum and domains',
     'formula.back': 'All formulas',
   },
 });

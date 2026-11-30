@@ -25,8 +25,6 @@ export const idToLabel = (id: string): Result<Label, string> => {
   return parseLabel(`${id.slice(0, separator)}:${id.slice(separator + 1)}`);
 };
 
-export const labelCodec = { encode: labelToId, decode: idToLabel } as const;
-
 /** Id of the heading/caption that names a labelled or anonymous item (aria-labelledby target). */
 export const partId = (owner: string, part: 'head' | 'caption'): string => `${owner}__${part}`;
 

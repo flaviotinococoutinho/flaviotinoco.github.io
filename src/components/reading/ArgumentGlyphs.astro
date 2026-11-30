@@ -5,7 +5,7 @@
  * shared with the heading marks the reading stage emits. Shapes, not colours,
  * carry the kind (WCAG 1.4.1): the signs of logic, in pairs (premise ∵ / conclusion ∴,
  * claim ⊢ / application ⊨, objection ¬ / reply ¬¬), never the geometric figures that
- * stand for the strata. Render once per page that shows an argument map; strokes use
+ * stand for the strata. Render once per page that shows argument kinds; strokes use
  * currentColor (forced-colors safe), set once on a group and inherited by the paths.
  */
 import {
@@ -19,7 +19,7 @@ import {
 } from '../../core/reading/argument.ts';
 
 export interface Props {
-  /** The kinds the page shows (its argument map, its contents); a symbol nobody references is bytes for nothing. */
+  /** The kinds the page shows (its contents, its section heads); a symbol nobody references is bytes for nothing. */
   readonly kinds?: readonly ArgumentKind[];
 }
 

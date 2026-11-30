@@ -1,6 +1,6 @@
 # Experiência de leitura: o texto primeiro, e o que não agregava saiu — 26/11/2026
 
-- Status: executado na branch `flavio/vibrant-hamilton-wowk2z`; aguarda revisão do autor
+- Status: executado e mesclado ([PR #62](https://github.com/flaviotinococoutinho/flaviotinoco.github.io/pull/62), 27/11/2026)
 - Autor: Flávio Tinoco (execução assistida por IA, Claude)
 - Relacionados: [leitura não linear](../leitura-nao-linear.md); [plano de 22/11/2026 (hierarquia de
   leitura)](2026-11-22-hierarquia-de-leitura.md); [ADR 0004](../adr/0004-sistema-de-cor-verificavel.md);

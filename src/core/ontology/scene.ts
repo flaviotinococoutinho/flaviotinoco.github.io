@@ -24,7 +24,7 @@ import { STRATA, STRATUM_SPECS, type Stratum } from '../domain/strata.ts';
 import { distancesFrom, edgesOf, neighbourhood, type ConceptGraph, type Link } from './graph.ts';
 import { forceLayout, type Layout, type LayoutNode, type Point } from './layout.ts';
 import { el, formatCoordinate, type Markup, type MarkupElement } from './markup.ts';
-import { CATEGORY_DISPLAY_ORDER, RELATION_TYPES, RELATIONS, type Category, type RelationType } from './vocabulary.ts';
+import { CATEGORY_DISPLAY_ORDER, RELATION_TYPES, type Category, type RelationType } from './vocabulary.ts';
 
 /** Geometry of the drawing, in SVG user units. */
 export const MAP_STYLE = {
@@ -627,6 +627,3 @@ export const conceptMapMarkup = (input: SceneInput): MarkupElement => {
 /** Ids of a local map: the neighbourhood of `focus` within `depth` steps. */
 export const localMapIds = (graph: ConceptGraph, focus: ConceptId, depth: number): readonly ConceptId[] =>
   neighbourhood(graph, focus, depth);
-
-/** Relation types whose arrow points from the narrower/dependent end (used by the island to describe edges). */
-export const DIRECTED_TYPES: readonly RelationType[] = RELATION_TYPES.filter((t) => !RELATIONS[t].symmetric);

@@ -1,6 +1,6 @@
 # Revisão de design: os sistemas de signos — 16/11/2026
 
-- Status: executado na branch `flavio/vibrant-hamilton-wowk2z`; aguarda revisão do autor
+- Status: executado e mesclado ([PR #51](https://github.com/flaviotinococoutinho/flaviotinoco.github.io/pull/51), 16/11/2026)
 - Autor: Flávio Tinoco (execução assistida por IA, Claude)
 - Relacionados: [arquitetura](../arquitetura.md) §6, "Signos"; [ADR 0013](../adr/0013-escopo-do-site.md);
   [requisitos não funcionais](../requisitos-nao-funcionais.md) §2

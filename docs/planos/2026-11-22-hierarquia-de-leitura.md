@@ -1,6 +1,6 @@
 # Hierarquia de leitura: o que os blogs técnicos ensinam, e o que entrou — 22/11/2026
 
-- Status: executado na branch `flavio/vibrant-hamilton-wowk2z`; aguarda revisão do autor
+- Status: executado e mesclado ([PR #58](https://github.com/flaviotinococoutinho/flaviotinoco.github.io/pull/58), 22/11/2026)
 - Autor: Flávio Tinoco (execução assistida por IA, Claude)
 - Relacionados: [leitura não linear](../leitura-nao-linear.md) (`::toc`, tipos de argumento);
   [plano de 16/11/2026](2026-11-16-sala-interativa.md)

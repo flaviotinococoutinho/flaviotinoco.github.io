@@ -152,7 +152,6 @@ ft-reading-ruler {
 
 /* Aligns chrome with the reading grid of layout.css. The frame uses the text
    face at body size so that `ch` in --measure resolves exactly as in .page-grid. */
-.chrome-frame,
 .site-header__bar,
 .site-footer__inner {
   font-family: var(--font-text);
@@ -163,7 +162,6 @@ ft-reading-ruler {
   padding-inline: var(--gutter);
 }
 @media (width < 72rem) {
-  .chrome-frame,
   .site-header__bar,
   .site-footer__inner {
     max-inline-size: calc(var(--measure) + 2 * var(--gutter));

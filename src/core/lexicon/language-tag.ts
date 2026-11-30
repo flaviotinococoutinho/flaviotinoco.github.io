@@ -140,6 +140,3 @@ export const parseLanguageTag = (input: string): Result<LanguageTag, string> => 
 
 /** The primary language subtag ("pt" for "pt-BR", "grc" for "grc-Latn"). */
 export const primaryLanguage = (tag: string): string => (tag.split('-')[0] ?? '').toLowerCase();
-
-/** Two tags denote the same language for the purpose of "is this foreign here?". */
-export const sameLanguage = (a: string, b: string): boolean => primaryLanguage(a) === primaryLanguage(b);

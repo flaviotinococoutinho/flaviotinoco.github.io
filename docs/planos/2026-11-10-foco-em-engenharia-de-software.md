@@ -1,6 +1,6 @@
 # Foco em engenharia de software e o ensaio "A segunda flag" — 10/11/2026
 
-- Status: executado no repositório local; aguarda revisão do autor e PR
+- Status: executado e mesclado ([PR #48](https://github.com/flaviotinococoutinho/flaviotinoco.github.io/pull/48), 13/11/2026)
 - Autor: Flávio Tinoco (execução assistida por IA, Claude)
 - Relacionados: [programa editorial](../programa-editorial.md); [guia editorial](../guia-editorial.md);
   [ontologia](../ontologia.md); ADR 0011; issues #13, #14

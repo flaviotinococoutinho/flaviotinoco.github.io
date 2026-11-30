@@ -15,7 +15,6 @@ export default defineMessages({
       'Este site trata de como se constrói software e do que é preciso saber para decidir bem ao construí-lo. São onze disciplinas, em cinco frentes.',
     'scope.criterion':
       'Um texto entra quando responde a uma pergunta de pelo menos uma dessas disciplinas. Um fundamento, como a matemática, a probabilidade ou a semiótica, entra só até onde uma disciplina depende dele.',
-    'scope.nav': 'Escopo',
     'scope.axes.title': 'As cinco frentes',
     'scope.matrix.title': 'Cobertura',
     'scope.matrix.caption': 'Obras e conceitos de cada disciplina em cada estrato da ponte',
@@ -129,7 +128,6 @@ export default defineMessages({
       'This site is about how software is built and what one needs to know to decide well while building it. Eleven disciplines, in five lines of inquiry.',
     'scope.criterion':
       'A text belongs when it answers a question of at least one of these disciplines. A foundation, such as mathematics, probability or semiotics, belongs only as far as a discipline depends on it.',
-    'scope.nav': 'Scope',
     'scope.axes.title': 'The five lines of inquiry',
     'scope.matrix.title': 'Coverage',
     'scope.matrix.caption': 'Works and concepts of each discipline on each stratum of the bridge',

@@ -1,10 +1,11 @@
 # ADR 0006 — Níveis ontológicos e taxonomia de ligações
 
-- Status: aceito; implementação em andamento (vocabulário no núcleo; uso pela ontologia e pelas resenhas em integração)
+- Status: aceito; implementado em parte. O vocabulário está no núcleo, testado (`tests/unit/core/link-terms.test.ts`,
+  `tests/unit/core/qualities.test.ts`), e nenhuma página o usa ainda: a integração com as resenhas (ADR 0007) parou
+  em 19/10/2026, na branch `ws/reviews`, e não foi retomada.
 - Data: 2026-10-19
 - Relacionados: `src/core/domain/link-terms.ts`, `src/core/domain/qualities.ts`,
-  `src/core/i18n/catalogs/links.ts`, `src/core/i18n/catalogs/qualities.ts`; `docs/ontologia.md`; `docs/resenhas.md`;
-  ADR 0002
+  `src/core/i18n/catalogs/links.ts`, `src/core/i18n/catalogs/qualities.ts`; `docs/ontologia.md`; ADR 0002; ADR 0007
 
 ## Contexto
 

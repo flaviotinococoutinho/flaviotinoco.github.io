@@ -43,9 +43,6 @@ const indexOf = (references: readonly Reference[], warnings: readonly LocatedDia
 
 export const EMPTY_BIBLIOGRAPHY: BibliographyIndex = indexOf([], []);
 
-/** Builds an index from in-memory references (tests, fixtures). */
-export const indexReferences = (references: readonly Reference[]): BibliographyIndex => indexOf(references, []);
-
 export const buildBibliography = (
   sources: readonly BibSource[],
 ): Result<BibliographyIndex, readonly LocatedDiagnostic[]> => {

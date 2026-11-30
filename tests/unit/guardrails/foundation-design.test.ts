@@ -8,13 +8,7 @@ import { readFileSync } from 'node:fs';
 import katex from 'katex';
 import { describe, expect, it } from 'vitest';
 import { fc, test } from '@fast-check/vitest';
-import {
-  CVD_TYPES,
-  MACHADO_2009,
-  feColorMatrixValues,
-  simulateLinear,
-  type Vec3,
-} from '../../../src/core/design/cvd.ts';
+import { CVD_TYPES, MACHADO_2009, simulateLinear, type Vec3 } from '../../../src/core/design/cvd.ts';
 import { PHI, fluidStep, phiSpace, stepName, type FluidScaleSpec } from '../../../src/core/design/scale.ts';
 import { compileCss, parseTokens } from '../../../src/core/design/tokens.ts';
 import { KATEX_OPTIONS, MACROS } from '../../../src/core/latex/macros.ts';
@@ -53,13 +47,6 @@ describe('colour-vision-deficiency simulation (Machado, Oliveira & Fernandes, 20
     expect(r).toBeCloseTo(0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], 10);
     expect(g).toBe(r);
     expect(b).toBe(r);
-  });
-
-  test.prop([fc.constantFrom(...CVD_TYPES)])('emits a 4×5 feColorMatrix that preserves alpha', (type) => {
-    const values = feColorMatrixValues(type).split(' ').map(Number);
-    expect(values).toHaveLength(20);
-    expect(values.every(Number.isFinite)).toBe(true);
-    expect(values.slice(15)).toEqual([0, 0, 0, 1, 0]);
   });
 });
 

@@ -993,13 +993,6 @@
 .measure-table th[scope='row'] {
   font-weight: 400;
 }
-.source-keys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-n3) var(--space-0);
-  padding: 0;
-  list-style: none;
-}
 .source-key {
   font-family: var(--font-mono);
   font-style: normal;
