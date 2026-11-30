@@ -1,6 +1,6 @@
 # Experiência de quem chega e de quem volta — 15/11/2026
 
-- Status: executado na branch `flavio/vibrant-hamilton-wowk2z`; aguarda revisão do autor
+- Status: executado e mesclado ([PR #50](https://github.com/flaviotinococoutinho/flaviotinoco.github.io/pull/50), 16/11/2026)
 - Autor: Flávio Tinoco (execução assistida por IA, Claude)
 - Relacionados: [ADR 0014](../adr/0014-sala-de-leitura.md); [plano de 14/11/2026](2026-11-14-escopo-e-primeira-tela.md), §7
 

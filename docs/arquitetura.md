@@ -72,15 +72,15 @@ src/
 │   ├── algebra/             Result, Brand, absurd e pipe
 │   ├── domain/              tipos do domínio e seus construtores (locale, strata, facets, epistemic, identifiers)
 │   ├── i18n/                rotas (codec bijetivo), catálogos de mensagens com paridade de chaves
-│   ├── design/              tokens → CSS; simulação de discromatopsia (Machado et al., 2009); escalas φ
+│   ├── design/              tokens → CSS; modelo de discromatopsia (Machado et al., 2009) da verificação da paleta; escalas φ
 │   ├── latex/               macros, contadores, ambientes, referências cruzadas, exportação .tex
 │   ├── formulas/            acervo de fórmulas: analisador, registro (rótulos, conceitos, fontes), versão em palavras, JSON
 │   ├── bibliography/        analisador BibTeX (árvore sintática), modelo de referência, estilos NBR 6023/10520 e APA
-│   ├── lexicon/             TSV → trie → regex compilada; filtro de Bloom; casamento sobre nós de texto
+│   ├── lexicon/             TSV → trie → regex compilada; casamento sobre nós de texto; filtro de Bloom (previsto para as ferramentas de terminal, ainda sem uso)
 │   ├── abnt/                regras tipográficas e normativas como dados + aplicadores puros
 │   ├── ontology/            grafo SKOS tipado: topologia, medidas, reticulado, cena do mapa, JSON-LD
-│   ├── reading/             leitura não linear: transformação, recuperação, layout do argumento, rolagem
-│   ├── chrome/              moldura: navegação, preferências, paleta, atalhos, documentos sob demanda
+│   ├── reading/             leitura não linear: transformação, recuperação, sumário e signos do argumento, margem, memória, rolagem
+│   ├── chrome/              moldura: navegação, preferências, paleta, atalhos; sala de leitura e som; cartões e prancha da ponte
 │   ├── labs/                laboratórios: eixos, escalas, caminhos, resumos em texto, codec do estado
 │   ├── web/                 JSON-LD seguro para páginas
 │   └── fold/                catamorfismos sobre árvores: contagem de palavras, tempo de leitura, grafo argumentativo
@@ -88,7 +88,7 @@ src/
 │   ├── unified/             estágios remark/rehype (um arquivo por estágio) + carregadores de contexto
 │   ├── astro/               i18n (BASE_URL), consultas de conteúdo, fontes, script pré-pintura
 │   └── wasm/                carregamento e invólucros tipados dos módulos WebAssembly
-├── islands/                 DOM: registry.ts + elements/ft-*.ts (custom elements sob demanda)
+├── islands/                 DOM: registry.ts + elements/ft-*.ts (custom elements sob demanda) + scenes/ (sala three.js, som)
 ├── views/                   composição de páginas (Astro), uma por tipo de rota
 ├── components/              componentes de apresentação (Astro, sem estado)
 ├── layouts/                 documento base

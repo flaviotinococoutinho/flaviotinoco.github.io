@@ -21,8 +21,6 @@
     background: none;
   }
   nav,
-  .no-print,
-  [data-island],
   .site-header,
   .site-footer {
     display: none !important;

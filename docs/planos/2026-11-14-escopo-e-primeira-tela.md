@@ -1,6 +1,6 @@
 # Escopo verificável e primeira tela — 14/11/2026
 
-- Status: executado na branch `flavio/vibrant-hamilton-wowk2z`; aguarda revisão do autor e PR
+- Status: executado e mesclado ([PR #49](https://github.com/flaviotinococoutinho/flaviotinoco.github.io/pull/49), 14/11/2026)
 - Autor: Flávio Tinoco (execução assistida por IA, Claude)
 - Relacionados: [ADR 0013](../adr/0013-escopo-do-site.md); [programa editorial](../programa-editorial.md);
   [plano de 10/11/2026](2026-11-10-foco-em-engenharia-de-software.md); issues #13, #14, #17, #18

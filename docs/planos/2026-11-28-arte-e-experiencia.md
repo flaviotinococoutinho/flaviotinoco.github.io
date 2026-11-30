@@ -1,6 +1,6 @@
 # Arte e experiência: figuras no grid, laboratórios que se mostram — 28/11/2026
 
-- Status: executado na branch `flavio/vibrant-hamilton-wowk2z`; aguarda revisão do autor
+- Status: executado e mesclado ([PR #63](https://github.com/flaviotinococoutinho/flaviotinoco.github.io/pull/63), 28/11/2026)
 - Autor: Flávio Tinoco (execução assistida por IA, Claude)
 - Relacionados: [plano de 26/11/2026 (experiência de leitura)](2026-11-26-experiencia-de-leitura.md); [plano de
   16/11/2026 (revisão de design)](2026-11-16-revisao-de-design.md)

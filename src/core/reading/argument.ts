@@ -33,29 +33,6 @@ export type ArgumentKind = (typeof ARGUMENT_KINDS)[number];
 export const isArgumentKind = (v: unknown): v is ArgumentKind =>
   typeof v === 'string' && (ARGUMENT_KINDS as readonly string[]).includes(v);
 
-export const parseArgumentKind = (v: unknown): Result<ArgumentKind, string> =>
-  isArgumentKind(v) ? ok(v) : err(`unknown argument kind "${show(v)}" (expected one of ${ARGUMENT_KINDS.join(', ')})`);
-
-/**
- * Toulmin's six elements (Data, Claim, Warrant, Backing, Qualifier, Rebuttal)
- * and how each kind maps onto them. `null` marks kinds outside the 1958 layout:
- * the question at issue (classical stasis) and the practical application
- * (the "value" stratum of the site).
- */
-export type ToulminRole = 'data' | 'claim' | 'warrant' | 'backing' | 'qualifier' | 'rebuttal';
-export const TOULMIN: Readonly<Record<ArgumentKind, ToulminRole | null>> = {
-  question: null,
-  definition: 'warrant',
-  premise: 'data',
-  claim: 'claim',
-  proof: 'backing',
-  example: 'data',
-  objection: 'rebuttal',
-  reply: 'qualifier',
-  application: null,
-  conclusion: 'claim',
-};
-
 /** One path of a glyph, in a 16×16 view box centred on (8, 8): stroked, filled too, or stroked wider (dots). */
 export interface GlyphPath {
   readonly d: string;

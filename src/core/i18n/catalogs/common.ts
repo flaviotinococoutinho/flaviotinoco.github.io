@@ -4,7 +4,6 @@ import { defineMessages } from '../messages.ts';
 export default defineMessages({
   'pt-BR': {
     'site.name': 'Flávio Tinoco',
-    'site.tagline': 'Engenharia de software, otimização e sistemas de informação — da pergunta ao artefato.',
     'site.description':
       'Ensaios, laboratórios interativos e ontologia sobre engenharia e arquitetura de software, computação e otimização, sistemas de informação, dados e sinais, com teoria da informação como medida e filosofia aplicada.',
     'nav.label': 'Navegação principal',
@@ -18,7 +17,6 @@ export default defineMessages({
     'nav.colophon': 'Colofão',
     'skip.toContent': 'Pular para o conteúdo',
     'lang.switch': 'Ler em português',
-    'lang.current': 'Idioma atual: português',
     'lang.name': 'Português',
     'strata.label': 'Estratos',
     'strata.philosophy': 'Filosofia',
@@ -42,7 +40,6 @@ export default defineMessages({
   },
   en: {
     'site.name': 'Flávio Tinoco',
-    'site.tagline': 'Software engineering, optimization and information systems — from question to artefact.',
     'site.description':
       'Essays, interactive labs and an ontology on software engineering and architecture, computing and optimization, information systems, data and signals, with information theory as the measure and applied philosophy.',
     'nav.label': 'Main navigation',
@@ -56,7 +53,6 @@ export default defineMessages({
     'nav.colophon': 'Colophon',
     'skip.toContent': 'Skip to content',
     'lang.switch': 'Read in English',
-    'lang.current': 'Current language: English',
     'lang.name': 'English',
     'strata.label': 'Strata',
     'strata.philosophy': 'Philosophy',

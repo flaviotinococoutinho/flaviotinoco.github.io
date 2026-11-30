@@ -50,10 +50,6 @@ const EXPORTS: Readonly<Record<ModuleName, readonly string[]>> = {
     'lorenz',
     'clt_histogram',
     'noise3',
-    'flow_init',
-    'flow_step',
-    'flow_segments_ptr',
-    'flow_count',
   ],
 };
 
@@ -116,7 +112,7 @@ describe.each(NAMES)('%s.wasm', (name) => {
     // Phase 1 — empty arena: every pointer is invalid, lengths and counts are arbitrary u32s.
     for (const [fnName, roles] of Object.entries(ROLES[name])) {
       // Pointer-free iteration counts are unbounded by design (they would only take long).
-      const iterations = fnName === 'logistic_lyapunov' ? 0 : fnName === 'flow_step' ? 40 : 300;
+      const iterations = fnName === 'logistic_lyapunov' ? 0 : 300;
       for (let trial = 0; trial < iterations; trial++) {
         call(
           fnName,
@@ -137,7 +133,6 @@ describe.each(NAMES)('%s.wasm', (name) => {
     const ptrs = [base, base + 4, base + 8, base + 1024, base + 4096, base + 32_768, base + bytes - 8, base + 3];
     const small = [0, 1, 2, 3, 4, 8, 16, 64];
     for (const [fnName, roles] of Object.entries(ROLES[name])) {
-      if (fnName.startsWith('flow')) continue;
       for (let trial = 0; trial < 200; trial++) {
         call(
           fnName,
@@ -195,10 +190,6 @@ const ROLES: Readonly<Record<ModuleName, Readonly<Record<string, string>>>> = {
     lorenz: 'ffffnfffp',
     clt_histogram: 'nnnnnp',
     noise3: 'fffn',
-    flow_init: 'nnff',
-    flow_step: 'ffff',
-    flow_segments_ptr: '',
-    flow_count: '',
   },
 };
 

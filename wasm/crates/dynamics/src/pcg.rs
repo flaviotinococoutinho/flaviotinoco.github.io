@@ -7,9 +7,6 @@ pub const MULTIPLIER: u64 = 6_364_136_223_846_793_005;
 /// Stream selector used by `clt_histogram` (the reference demo's `54`).
 pub const CLT_STREAM: u64 = 54;
 
-/// Stream selector used by the flow field.
-pub const FLOW_STREAM: u64 = 0x00F1_0FF1;
-
 /// PCG-XSH-RR 64/32.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Pcg32 {

@@ -39,16 +39,24 @@ Os requisitos seguem quatro regras, derivadas da teoria que o site expõe:
 | Comportamento sob demanda     | um `<script>` global (`registry.ts`); cada `ft-*` é importado ao aproximar-se da viewport                   | 0 frameworks no cliente | lint de camadas; `check:budgets` (JS inicial) |
 | Busca sem servidor            | índice estático Pagefind, carregado só quando a paleta abre                                                 | —                       | `pnpm search:index`; e2e da paleta            |
 
-Medições de 21/10/2026 (`dist/` da branch `fix/html-budgets`): a página mais pesada é
-`pt/ensaios/amostrar-e-decidir`, 145,2 KiB de HTML (62 fórmulas com MathML); a visão geral da ontologia,
-95,0 KiB; CSS bloqueante máximo 20,7 KiB (com o KaTeX); JavaScript inicial 2,5 KiB em toda página; núcleos
-16,0 + 10,2 + 10,2 KiB. Custo marginal da ontologia: ≈ 1,1 KiB por conceito no mapa e ≈ 0,27 KiB na árvore.
+Medições de 30/11/2026 (`pnpm build` e `pnpm check:budgets` sobre o `main`):
 
-Medições de 16/11/2026: a cena da sala de leitura pesa 137,2 KiB em gzip e o elemento que decide carregá-la,
-6,0 KiB (15/11: 135,3 e 3,9; a diferença é a interação com o ponteiro e o desenho por regiões); o maior módulo
-sob demanda fora ela é `ft-lab-kit`, com 12,7 KiB. O JavaScript inicial não mudou. A sala é automática por
-padrão: é baixada depois da primeira pintura, só em ensaios e só onde o aparelho dá conta (nunca com economia
-de dados, contraste aumentado ou renderizador por software); quem a desliga no painel não baixa nada dela.
+| Medida                               | Valor                                                 | Teto        |
+| ------------------------------------ | ----------------------------------------------------- | ----------- |
+| HTML da página mais pesada           | 151,3 KiB (`pt/ensaios/amostrar-e-decidir`)           | 160 KiB     |
+| HTML da visão geral da ontologia     | 130,3 KiB                                             | 160 KiB     |
+| CSS bloqueante máximo (com o KaTeX)  | 24,0 KiB em gzip                                      | 30 KiB      |
+| JavaScript inicial, em toda página   | 2,7 KiB em gzip                                       | 12 KiB      |
+| Núcleos WebAssembly                  | 16,0 + 10,2 + 7,5 KiB (signal, information, dynamics) | 48 KiB cada |
+| Cena da sala de leitura              | 137,8 KiB em gzip                                     | 140 KiB     |
+| Elemento que decide carregar a sala  | 4,6 KiB em gzip                                       | 16 KiB      |
+| Maior módulo sob demanda fora a cena | 15,4 KiB em gzip (`ft-lab-kit`)                       | 16 KiB      |
+
+A cena e `ft-lab-kit` estão a menos de 2 % e 4 % do teto: qualquer acréscimo neles pede, antes, uma redução
+equivalente. O custo marginal da ontologia foi estimado em 21/10/2026 em ≈ 1,1 KiB de HTML por conceito no
+mapa e ≈ 0,27 KiB na árvore. A sala é automática por padrão: é baixada depois da primeira pintura, só em
+ensaios e só onde o aparelho dá conta (nunca com economia de dados, contraste aumentado ou renderizador por
+software); quem a desliga no painel não baixa nada dela.
 
 ## 2. Acessibilidade
 

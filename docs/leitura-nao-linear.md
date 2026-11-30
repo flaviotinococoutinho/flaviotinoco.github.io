@@ -103,11 +103,6 @@ introdução e antes da primeira seção, é o roteiro: cada seção com o símb
 conclusão em peso maior, e o tempo de leitura de cada uma. Em **cada seção**, o símbolo e o rótulo do tipo ficam
 acima do título e, abaixo, os links "Apoia-se em: …" para as seções de que ela depende.
 
-Até 26/11/2026 havia também um mapa do argumento desenhado como grafo, fixo na coluna de margem. Ele repetia o
-sumário (os mesmos nós e tipos) e as linhas "Apoia-se em" (as mesmas arestas). Em sete dos oito ensaios a margem
-é das notas laterais, e o mapa aparecia ali recolhido, como um título solto sobre uma caixa vazia. Saiu ([plano
-de 26/11/2026](planos/2026-11-26-experiencia-de-leitura.md)).
-
 ## 2. Autoria (exemplos)
 
 ```markdown

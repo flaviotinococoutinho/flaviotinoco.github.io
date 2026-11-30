@@ -161,6 +161,19 @@ próprio frontmatter.
 
 ### Removido
 
+- Sobras do que já tinha saído do site ([plano de 30/11/2026](docs/planos/2026-11-30-coerencia.md)):
+  - as funções do campo de partículas no núcleo `dynamics` (`flow_*`; recompilado: 10 435 → 7 701 bytes, os
+    outros dois núcleos idênticos byte a byte);
+  - a matriz SVG da simulação de discromatopsia;
+  - o papel de Toulmin do mapa do argumento;
+  - oito exportações, quatro seletores CSS e dezesseis chaves de mensagens sem uso.
+
+  A documentação passa a descrever o estado atual:
+  - o colofão sem o mapa do argumento;
+  - os ADRs 0003, 0004, 0006 e 0007 com o estado real;
+  - a árvore da arquitetura e as medições dos requisitos refeitas;
+  - os planos datados com o PR que os mesclou.
+
 - Recursos que não agregavam à leitura ([plano de 26/11/2026](docs/planos/2026-11-26-experiencia-de-leitura.md)):
   o mapa do argumento na margem (repetia o sumário e as linhas "Apoia-se em"; `ft-argument-map`,
   `src/core/reading/argument-map.ts` e `layout.ts`); o modo "fixado" das passagens horizontais, que tomava a

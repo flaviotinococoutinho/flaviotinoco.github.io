@@ -49,20 +49,3 @@ export const simulateLinear = (rgb: Vec3, type: CvdType): Vec3 => {
   const out = mul(MACHADO_2009[type], v);
   return [clamp01(out[0]), clamp01(out[1]), clamp01(out[2])];
 };
-
-/**
- * The same matrices as an SVG <feColorMatrix type="matrix"> value (4×5, row-major),
- * used by the in-browser simulation filters. Note: SVG filters operate in
- * linearRGB by default (color-interpolation-filters), matching the model.
- */
-export const feColorMatrixValues = (type: CvdType): string => {
-  const m: Mat3 =
-    type === 'achromatopsia'
-      ? [
-          [0.2126, 0.7152, 0.0722],
-          [0.2126, 0.7152, 0.0722],
-          [0.2126, 0.7152, 0.0722],
-        ]
-      : MACHADO_2009[type];
-  return [...m.map((r) => `${r[0]} ${r[1]} ${r[2]} 0 0`), '0 0 0 1 0'].join(' ');
-};

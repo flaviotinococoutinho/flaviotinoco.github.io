@@ -11,6 +11,8 @@ revisions:
     note: Visual grammar, hierarchic grid, diagrammatic semiotics and custom-domain hosting.
   - date: 2026-11-16
     note: The works no longer declare their provenance, by the author's decision.
+  - date: 2026-11-30
+    note: The mentions of the argument map, which left the site on 26 November, are gone; the diagrams described are the current ones.
 ---
 
 :::aside
@@ -33,9 +35,9 @@ This is a choice made for internal coherence, not a claim that φ is perceptuall
 
 ## Visual grammar, grid and digital place
 
-The spatial layout joins the book typography defended by Jan Tschichold — where form refuses gratuitous ornament so as to serve sustained reading quietly, differentiating voices through italics and letterspaced small capitals while marking successive paragraphs by first-line indention [@tschichold1991, pp. 3–11, 105–116; @tschichold2006, pp. 66–72] — to the asymmetric hierarchic grid described by Timothy Samara [@samara2023, pp. 32–43]. On wide screens, the main reading column (φ) and the margin column (1) drop from a shared hangline beneath the essay header, keeping a generous share of the outer rail as active negative space so that sidenotes and the argument map read as quiet parenthetical asides rather than competing columns [@tschichold2006, p. 71; @riechers2024, pp. 30–35; @hendel2013, pp. 45–62].
+The spatial layout joins the book typography defended by Jan Tschichold — where form refuses gratuitous ornament so as to serve sustained reading quietly, differentiating voices through italics and letterspaced small capitals while marking successive paragraphs by first-line indention [@tschichold1991, pp. 3–11, 105–116; @tschichold2006, pp. 66–72] — to the asymmetric hierarchic grid described by Timothy Samara [@samara2023, pp. 32–43]. On wide screens, the main reading column (φ) and the margin column (1) drop from a shared hangline beneath the essay header, keeping a generous share of the outer rail as active negative space so that sidenotes read as quiet parenthetical asides rather than competing columns [@tschichold2006, p. 71; @riechers2024, pp. 30–35; @hendel2013, pp. 45–62].
 
-Across graphic marks and diagrams, the design brings together Peirce's sign triad and contemporary visual grammar [@selby2023, pp. 60–61, 85; @riechers2024, pp. 108–139]: the simplices carry iconic structural analogy (point, segment, triangle, tetrahedron), section and ontology marks act as symbols always paired with verbal labels, and argument maps distinguish constructive support from dialectical rebuttal through stroke geometry itself (solid versus dashed), reserving arrowheads strictly for dependency and transition [@christiansen2023, pp. 66–67, 188–189]. Following Jorge Arango's architecture for digital places [@arango2018, pp. 26–31, 142–146], navigation rejects endless chronological streams in favour of stable orientation landmarks — stratum, lines of inquiry, faceted domains and durable ontology concepts.
+Across graphic marks and diagrams, the design brings together Peirce's sign triad and contemporary visual grammar [@selby2023, pp. 60–61, 85; @riechers2024, pp. 108–139]: the simplices carry iconic structural analogy (point, segment, triangle, tetrahedron), section and ontology marks act as symbols always paired with verbal labels, and the diagrams — the ontology map, the plate of the bridge — encode the nature of each relation through stroke geometry itself (solid, dashed, dotted), reserving arrowheads for directed relations such as dependency [@christiansen2023, pp. 66–67, 188–189]. Following Jorge Arango's architecture for digital places [@arango2018, pp. 26–31, 142–146], navigation rejects endless chronological streams in favour of stable orientation landmarks — stratum, lines of inquiry, faceted domains and durable ontology concepts.
 
 ## Colour
 

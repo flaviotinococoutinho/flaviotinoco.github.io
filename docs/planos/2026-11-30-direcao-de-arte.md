@@ -1,6 +1,6 @@
 # Direção de arte: um só objeto por trás de todas as imagens — 30/11/2026
 
-- Status: executado na branch `flavio/vibrant-hamilton-wowk2z`; aguarda revisão do autor
+- Status: executado e mesclado ([PR #64](https://github.com/flaviotinococoutinho/flaviotinoco.github.io/pull/64), 30/11/2026)
 - Autor: Flávio Tinoco (execução assistida por IA, Claude)
 - Relacionados: [plano de 28/11/2026 (arte e experiência)](2026-11-28-arte-e-experiencia.md);
   [ADR 0014](../adr/0014-sala-de-leitura.md) (sala de leitura)
