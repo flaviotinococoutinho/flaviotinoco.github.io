@@ -85,6 +85,14 @@ próprio frontmatter.
 
 ### Alterado
 
+- Dependências: Astro 7.5 (Vite 8.4, Rolldown 1.4), KaTeX 0.19.1 (a versão fixada em `pnpm-workspace.yaml`
+  estava em 0.19.0, abaixo do `package.json`), satori 0.64, `@retorquere/bibtex-parser` 14, Vitest 5.1,
+  fast-check 4.11, ESLint 10.16, typescript-eslint 8.75, Prettier 3.10, Playwright 1.66 e `codeql-action`
+  4.39.4, no lugar dos PRs do Dependabot #66, #67 e #68. O TypeScript fica em 6.0.3, o maior que o
+  typescript-eslint 8.75 aceita (`< 6.1`). No site publicado: as faces de fallback das fontes passam a ser só a
+  regular, até o peso 500, e o navegador sintetiza negrito e itálico enquanto a fonte não chega, mais perto da
+  forma final do que o regular de antes; nos cartões de compartilhamento o texto se move até 2 px; o HTML é o
+  mesmo.
 - Sala de leitura, objetos modelados sobre objetos reais ([ADR 0014](docs/adr/0014-sala-de-leitura.md), decisão
   20; [plano de 10/12/2026](docs/planos/2026-12-10-vela-e-objetos.md)):
   - a vela fica num castiçal de latão torneado, com copo e escorridos que se formam e são consumidos com a

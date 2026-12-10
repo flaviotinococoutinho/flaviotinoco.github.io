@@ -98,7 +98,7 @@ software); quem a desliga no painel não baixa nada dela.
 | ----------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | Mesma entrada, mesmo site           | `SOURCE_DATE_EPOCH` honrado; nenhum relógio ou aleatoriedade no núcleo; semente fixa do mapa (1948) | lint de pureza; `scene.test.ts`                               |
 | Testes de propriedade reproduzíveis | uma semente por execução, impressa e repassada (`FC_SEED`)                                          | `vitest.config.ts`; CI imprime a semente                      |
-| Toolchains fixas                    | Node ≥ 22.18 (24 no CI), pnpm 10.28.0, Rust 1.97.0, KaTeX 0.19.0 por `overrides`                    | `engine-strict`; `rust-toolchain.toml`; `pnpm-workspace.yaml` |
+| Toolchains fixas                    | Node ≥ 22.18 (24 no CI), pnpm 10.28.0, Rust 1.97.0, KaTeX 0.19.1 por `overrides`                    | `engine-strict`; `rust-toolchain.toml`; `pnpm-workspace.yaml` |
 | Núcleos determinísticos             | PCG32 com semente; nenhuma chamada ao sistema; validação de ponteiros                               | `tests/unit/wasm/` (fuzz e referências bit a bit)             |
 | Tokens gerados, nunca editados      | `tokens.json` → `tokens.css` por compilador puro                                                    | `pnpm check:tokens`; hook de edição                           |
 

@@ -73,9 +73,10 @@ O site tem restrições que a cena precisa respeitar, todas verificadas por máq
 
 3. **three.js entra como dependência, isolado num pedaço sob demanda.** `three@0.187.0`, versão fixada (a
    biblioteca não segue versionamento semântico), importado só por `src/islands/scenes/reading-room.ts` com
-   importações nomeadas. O pedaço pesa 139,8 KiB em gzip; o elemento que decide carregá-lo, 4,7 KiB, mais
+   importações nomeadas. O pedaço pesa 139,6 KiB em gzip; o elemento que decide carregá-lo, 4,7 KiB, mais
    2,5 KiB do modelo da sala (`src/core/chrome/room.ts`, com a conversão OKLCH das cores da decisão 20), num
-   pedaço que o elemento divide com o som e a cena (10/12; antes, 137,2 e 6,0 com o modelo dentro do
+   pedaço que o elemento divide com o som e a cena (10/12, já com o Rolldown 1.4, que tirou 0,2 KiB da cena;
+   antes, 137,2 e 6,0 com o modelo dentro do
    elemento; 15/11: 135,3 e 3,9, antes da interação da decisão 16 e das regiões e da faixa da decisão 18).
 
 4. **A cena é procedural: nenhum arquivo além do código.** Veios da madeira, reboco, chuva e chama são
@@ -362,7 +363,7 @@ O site tem restrições que a cena precisa respeitar, todas verificadas por máq
   - A decisão de mostrar a sala é uma função pura, testada sem navegador.
   - Todo módulo sob demanda passa a ter teto de peso.
 - Negativas:
-  - Uma dependência de execução nova, de 139,8 KiB em gzip: onze vezes o orçamento de JavaScript inicial de
+  - Uma dependência de execução nova, de 139,6 KiB em gzip: onze vezes o orçamento de JavaScript inicial de
     uma página. Automática por padrão, é baixada em todo ensaio aberto num aparelho com placa gráfica e sem
     economia de dados, depois da primeira pintura, e fica em cache.
   - A faixa ocupa de 110 a 152 px da primeira tela de todo ensaio, com ou sem a cena: o título desce esse

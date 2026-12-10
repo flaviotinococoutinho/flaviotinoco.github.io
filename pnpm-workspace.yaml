@@ -5,4 +5,4 @@
 # KaTeX pinned to one version for every dependant (rehype-katex, @astrojs/markdown-remark):
 # the site resolves \label/\ref itself and hands KaTeX only \tag (docs/guia-latex.md §9).
 overrides:
-  katex: 0.19.0
+  katex: 0.19.1
