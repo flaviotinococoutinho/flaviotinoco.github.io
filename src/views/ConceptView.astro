@@ -323,7 +323,7 @@ const words =
     <section class="concept__works" aria-labelledby={sectionId('works')}>
       <h2 id={sectionId('works')}>{t('concept.works')}</h2>
       {works.length === 0 && <p class="concept__note ui">{t('concept.noWorks')}</p>}
-      <Backlinks locale={locale} concept={id} bare />
+      <Backlinks locale={locale} concept={id} />
       {formal !== undefined && formal.extent.length > 0 && (
         <div class="concept__fca">
           <h3>{t('concept.fca')}</h3>

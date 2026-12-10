@@ -198,6 +198,11 @@ próprio frontmatter.
 
 ### Removido
 
+- `Backlinks`, o que nenhuma página chamou desde que o componente entrou (19/10/2026): a variante por obra
+  ("Obras com conceitos em comum", com `sharedConcepts` e `SharedWork` no núcleo) e a seção com título própria,
+  com as três chaves de mensagens e os dois seletores CSS que só elas usavam. A página do conceito, a única que o
+  chama, continua com a mesma lista.
+
 - Sobras do que já tinha saído do site ([plano de 30/11/2026](docs/planos/2026-11-30-coerencia.md)):
   - as funções do campo de partículas no núcleo `dynamics` (`flow_*`; recompilado: 10 435 → 7 701 bytes, os
     outros dois núcleos idênticos byte a byte);
