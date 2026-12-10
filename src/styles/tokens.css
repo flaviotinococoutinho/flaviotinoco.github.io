@@ -61,6 +61,8 @@
   --room-board: oklch(44% 0.055 58);
   --room-glass: oklch(82% 0.025 240);
   --room-flame: oklch(86% 0.11 75);
+  --room-flame-base: oklch(55% 0.15 262);
+  --room-ember: oklch(62% 0.17 42);
   --room-wax: oklch(90% 0.03 90);
 }
 
@@ -87,6 +89,8 @@
   --room-board: oklch(30% 0.04 55);
   --room-glass: oklch(34% 0.045 250);
   --room-flame: oklch(82% 0.13 70);
+  --room-flame-base: oklch(60% 0.15 262);
+  --room-ember: oklch(64% 0.18 40);
   --room-wax: oklch(78% 0.04 85);
 }
 
@@ -114,6 +118,8 @@
     --room-board: oklch(30% 0.04 55);
     --room-glass: oklch(34% 0.045 250);
     --room-flame: oklch(82% 0.13 70);
+    --room-flame-base: oklch(60% 0.15 262);
+    --room-ember: oklch(64% 0.18 40);
     --room-wax: oklch(78% 0.04 85);
   }
 }

@@ -5,6 +5,7 @@ import { loadPipelineContext } from './src/adapters/unified/context.ts';
 import { createPipeline } from './src/adapters/unified/pipeline.ts';
 import { SHIKI_CONFIG } from './src/adapters/astro/code.ts';
 import { FONT_FAMILIES } from './src/adapters/astro/fonts.ts';
+import { glslMinify } from './src/adapters/astro/glsl.ts';
 
 /**
  * Deployment coordinates.
@@ -80,5 +81,7 @@ export default defineConfig({
   ],
   vite: {
     build: { assetsInlineLimit: 0 },
+    // The reading room's shaders, minified as GLSL; a JavaScript minifier leaves template literals whole.
+    plugins: [glslMinify()],
   },
 });

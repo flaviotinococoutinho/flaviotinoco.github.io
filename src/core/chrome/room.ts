@@ -13,10 +13,12 @@
  *   flicker      the candle's intensity over time, band-limited below 3 Hz
  *   gutters      where, on the screen, the room is visible
  *   shelf codec  the corpus as books; burn, rainfall, kindle, gust: the room following the reading
+ *   clothOf      the cloth of a cover, from its stratum's colour and the wood's
  *
  * docs/adr/0014-sala-de-leitura.md records the decision and its costs.
  */
 import { absurd } from '../algebra/match.ts';
+import { oklchToSrgb, srgbToOklch, toGamut, type Srgb } from '../design/oklch.ts';
 import { STRATA, type Stratum } from '../domain/strata.ts';
 import { clamp01, smoothstep } from '../reading/scroll.ts';
 import type { Daypart } from './daypart.ts';
@@ -399,6 +401,24 @@ export const simplexOf = (stratum: Stratum): 0 | 1 | 2 | 3 => {
     default:
       return absurd(stratum);
   }
+};
+
+/** Chroma of a cover's cloth (OKLCH): a dyed bookcloth, muted beside the colours of the interface. */
+export const CLOTH_CHROMA = 0.07;
+/** How much lighter than the wood around it a cover's cloth is (OKLCH lightness). */
+export const CLOTH_LIFT = 0.05;
+
+/**
+ * The cloth of a cover in the reading room, from the colour of its stratum and that of the wood (sRGB): the
+ * stratum's hue, the wood's lightness lifted by CLOTH_LIFT, the chroma of a bookcloth, brought into the sRGB
+ * gamut. Only the hue is taken from the stratum, because its lightness and chroma are set for text on the
+ * page and change with the scheme (light text on dark paper at night): mixing the two colours in sRGB gave
+ * pale, greyed covers in the dark room. The covers follow the wood instead, as the rest of the room does.
+ */
+export const clothOf = (stratum: Srgb, wood: Srgb): Srgb => {
+  const [, , hue] = srgbToOklch(stratum);
+  const [lightness] = srgbToOklch(wood);
+  return oklchToSrgb(toGamut([lightness + CLOTH_LIFT, CLOTH_CHROMA, hue]));
 };
 
 /** What is left of the candle when the essay is read to the end. */

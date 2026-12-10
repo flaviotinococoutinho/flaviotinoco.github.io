@@ -73,6 +73,15 @@ próprio frontmatter.
 
 ### Alterado
 
+- Sala de leitura, objetos modelados sobre objetos reais ([ADR 0014](docs/adr/0014-sala-de-leitura.md), decisão
+  20; [plano de 10/12/2026](docs/planos/2026-12-10-vela-e-objetos.md)):
+  - a vela fica num castiçal de latão torneado, com copo e escorridos que se formam e são consumidos com a
+    leitura, normal da cera por pixel e chama nas zonas descritas por Faraday;
+  - os livros são de capa dura, em couro ou tecido, com nervos, filetes e douração, e a cor do estrato é
+    tomada em OKLCH (`clothOf`);
+  - a madeira é maciça, com anéis; a janela de guilhotina é recuada, com a rua atrás da chuva; a luz é GGX;
+  - o GLSL da cena é minificado na compilação (`src/adapters/astro/glsl.ts`), e a cena segue abaixo do teto
+    de 140 KiB.
 - Direção de arte ([plano de 30/11/2026](docs/planos/2026-11-30-direcao-de-arte.md)): as imagens do site passam a
   ser vistas de um só objeto, a construção do tetraedro dos estratos, um vértice por passo, em que cada aresta e face
   guarda a cor do estrato em que nasceu (`src/core/chrome/plate.ts`, prancha axonométrica com teste de face de
@@ -183,6 +192,14 @@ próprio frontmatter.
 
 ### Corrigido
 
+- Sala de leitura, o clique no livro ([ADR 0014](docs/adr/0014-sala-de-leitura.md), decisão 16): abre o livro
+  que o rótulo nomeia. Antes o clique testava o acerto de novo, e a sala se move sob a mão parada (o olho que a
+  acompanha, a sala que um governador esgotado aquieta). Um livro escolhido na borda escorregava de sob o
+  ponteiro, o rótulo sumia e o clique não abria nada. Um teste e2e reproduz o caso.
+- Conversão OKLCH → sRGB: as matrizes inversas são calculadas das diretas, e não copiadas com dez dígitos. A
+  ida e volta errava até 10⁻⁶ por componente; agora erra até 3 × 10⁻⁸, a emenda da própria função de
+  transferência sRGB. O mapeamento para o gamute devolve uma cor dentro dele sem tolerância: perto do preto a
+  raiz cúbica da luminosidade ampliava a sobra de 10⁻⁶ que a conversão cortava para 10⁻⁴ de luminosidade.
 - Ritmo das páginas: toda página começa à mesma distância do cabeçalho (`--space-3`) e termina à mesma
   distância do rodapé (`--space-4`), numa regra só de `layout.css`; antes o laboratório, a ontologia, as
   fórmulas e o glossário começavam colados ao cabeçalho e o escopo a 42 px.
