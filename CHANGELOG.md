@@ -70,6 +70,18 @@ próprio frontmatter.
   Preferência `sound`, desligada por padrão; começa no primeiro gesto do leitor na página, nunca ao carregar, e
   pausa com a aba oculta. Modelo e síntese puros (`src/core/chrome/sound.ts`, `sound-synth.ts`), motor Web Audio
   sob demanda (`src/islands/scenes/room-sound.ts`), ilha `ft-room-sound`.
+- Navegação entre obras ([ADR 0015](docs/adr/0015-navegacao-entre-obras.md);
+  [plano de 10/12/2026](docs/planos/2026-12-10-navegacao-entre-obras.md)):
+  - o fim do ensaio indica **uma** próxima leitura no estrato seguinte da ponte: a obra mais próxima pelo
+    conceito (similaridade de Lin, média do melhor par), com o motivo da proximidade. Seguem até três obras
+    próximas de qualquer estrato (`src/core/reading/continuation.ts`, `Continuation.astro`);
+  - o ensaio diz a sua posição no caminho de leitura ("Ensaio 3 de 8 na ponte"), com o anterior e o seguinte
+    (`ReadingPath.astro`, `rel="prev"` e `rel="next"`);
+  - o título que o leitor segue, com o ponteiro ou com o teclado, passa da lista ao cabeçalho da página
+    (transições de vista entre documentos, nomes por papel em `motion.css`). Trocar de idioma transforma o
+    cabeçalho na sua tradução;
+  - as páginas do site são pré-renderizadas com avidez `moderate`, por regras de especulação permitidas por
+    hash na política de segurança. A sala de leitura espera a ativação da página para começar.
 
 ### Alterado
 
@@ -192,6 +204,11 @@ próprio frontmatter.
 
 ### Corrigido
 
+- Transição entre páginas: o Chromium a descartava em parte das navegações ("ViewTransition opt-in disabled";
+  16 de 74 do índice a um ensaio, depois de uma pausa do ponteiro sobre o link). Ele lia a adesão
+  `@view-transition` quando o `<body>` era inserido, antes de a folha de estilos chegar. A adesão passa a um
+  `<style>` em linha no `<head>` de toda página, permitido por hash: 0 de 24 nas mesmas condições. O e2e da
+  sala de leitura deixou de tolerar o erro ([ADR 0015](docs/adr/0015-navegacao-entre-obras.md), decisão 3).
 - Sala de leitura, o clique no livro ([ADR 0014](docs/adr/0014-sala-de-leitura.md), decisão 16): abre o livro
   que o rótulo nomeia. Antes o clique testava o acerto de novo, e a sala se move sob a mão parada (o olho que a
   acompanha, a sala que um governador esgotado aquieta). Um livro escolhido na borda escorregava de sob o

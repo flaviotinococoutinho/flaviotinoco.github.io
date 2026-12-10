@@ -3,7 +3,9 @@
  * helper: no UI text is hard-coded in components), and build-time KaTeX.
  */
 import katex from 'katex';
+import { absurd } from '../../core/algebra/match.ts';
 import type { Domain } from '../../core/domain/facets.ts';
+import type { ConceptId } from '../../core/domain/identifiers.ts';
 import type { Locale } from '../../core/domain/locale.ts';
 import { STRATA, type Stratum } from '../../core/domain/strata.ts';
 import common from '../../core/i18n/catalogs/common.ts';
@@ -18,6 +20,7 @@ import {
   type Category,
   type LatticeText,
   type MapText,
+  type RelationReason,
   type RelationType,
 } from '../../core/ontology/index.ts';
 
@@ -55,7 +58,24 @@ export const ontologyText = (locale: Locale) => {
   });
   const plurals = (key: 'map.neighbours' | 'works.sharedCount', n: number): string =>
     plural(locale, n, { one: t(`${key}.one`), other: t(`${key}.other`) });
-  return { t, c, stratum, category, domain, relation, number, count, map, lattice, labelMessages, plurals };
+  const list = new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' });
+  /**
+   * Why two works are related (relationReason), in one line, or undefined when nothing relates them. `label`
+   * names a concept as authored: lower-casing would break proper names (Huffman, Fourier, Lyapunov).
+   */
+  const reason = (r: RelationReason, label: (id: ConceptId) => string): string | undefined => {
+    switch (r.kind) {
+      case 'shared':
+        return t('works.shares', { concepts: list.format(r.concepts.slice(0, 4).map(label)) });
+      case 'closest':
+        return t('works.closest', { a: label(r.a), b: label(r.b) });
+      case 'none':
+        return undefined;
+      default:
+        return absurd(r);
+    }
+  };
+  return { t, c, stratum, category, domain, relation, number, count, map, lattice, labelMessages, plurals, reason };
 };
 
 export type OntologyText = ReturnType<typeof ontologyText>;

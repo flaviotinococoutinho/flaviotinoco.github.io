@@ -296,12 +296,8 @@ test.describe('reading room on a phone: the band above the sheet', () => {
     expect(await textAbove(page, sheet.top), 'text in the band').toEqual([]);
   });
 
-  test('a tap names the book, a second tap opens it', async ({ page, guard }) => {
+  test('a tap names the book, a second tap opens it', async ({ page }) => {
     test.setTimeout(90_000);
-    // Chromium reports an aborted cross-document view transition on part of the navigations away from an
-    // essay, with a mouse as with a finger and with the room off: it reproduces on main (essay → home, 5 of
-    // 8 clicks), so it is not the room's. Allowed here only, until the transition itself is fixed.
-    guard.allow(/Transition was aborted because of invalid state\. ViewTransition opt-in disabled/);
     await withPreference(page, 'on');
     await page.goto(essay);
     await expect(page.locator('html')).toHaveAttribute('data-scene', 'live', { timeout: 20_000 });
@@ -450,11 +446,8 @@ test.describe('reading room: rest and the hand', () => {
 
   test('in a gutter the book under the pointer is named and opens its work; over the sheet nothing answers', async ({
     page,
-    guard,
   }) => {
     test.setTimeout(90_000);
-    // The same aborted view transition as in the phone test (it reproduces on main, without the room).
-    guard.allow(/Transition was aborted because of invalid state\. ViewTransition opt-in disabled/);
     await withPreference(page, 'on');
     await page.goto(essay);
     await expect(page.locator('html')).toHaveAttribute('data-scene', 'live', { timeout: 20_000 });
@@ -495,12 +488,8 @@ test.describe('reading room: rest and the hand', () => {
     }
   });
 
-  test('the book named stays the one a click opens while the room moves under the resting hand', async ({
-    page,
-    guard,
-  }) => {
+  test('the book named stays the one a click opens while the room moves under the resting hand', async ({ page }) => {
     test.setTimeout(90_000);
-    guard.allow(/Transition was aborted because of invalid state\. ViewTransition opt-in disabled/);
     // Still first (reduced motion: the eye does not move), so a book can be named at its very top edge; then
     // live, where the eye rises with the resting hand and the shelf slides down from under the pointer. A click
     // that tested the hit again missed here, with the label gone (the room as an exhausted governor leaves it).

@@ -13,8 +13,10 @@
  * beside it, the side notes (margin). Ids used here are reserved for headings by
  * src/core/reading/records.ts (PAGE_IDS).
  *
- * The end leads on: what to read next comes first, then the concepts the essay discusses, then the
- * record of its revisions.
+ * The end leads on (ADR 0015): one next reading on the bridge, the works closest to the essay and its place on
+ * the reading path come first (Continuation, ReadingPath), then the concepts the essay discusses, then the
+ * record of its revisions. The title is offered to the morph of the view transition, so the title of a work
+ * followed from another page becomes this heading.
  *
  * <ft-reading-room> is the decorative layer behind the page (ADR 0014): it shows the room around the paper
  * where the device allows it, and it never contains the article. The reader turns it off in the
@@ -29,7 +31,8 @@ import MathAssets from '../components/MathAssets.astro';
 import ArgumentGlyphs from '../components/reading/ArgumentGlyphs.astro';
 import AbstractBlock from '../components/reading/AbstractBlock.astro';
 import EpistemicStatus from '../components/reading/EpistemicStatus.astro';
-import EssayCard from '../components/reading/EssayCard.astro';
+import Continuation from '../components/reading/Continuation.astro';
+import ReadingPath from '../components/reading/ReadingPath.astro';
 import ReadingProgress from '../components/reading/ReadingProgress.astro';
 import RevisionHistory from '../components/reading/RevisionHistory.astro';
 import StratumLabel from '../components/reading/StratumLabel.astro';
@@ -39,16 +42,10 @@ import reading from '../core/i18n/catalogs/reading.ts';
 import { formatNumber } from '../core/i18n/messages.ts';
 import { parseDocumentMeta } from '../core/fold/meta.ts';
 import { encodeShelf } from '../core/chrome/room.ts';
+import { morphAttributes, morphName } from '../core/chrome/transition.ts';
 import { bridgeTarget, isoDate, lastRevision } from '../core/reading/essay.ts';
-import {
-  alternatesByKey,
-  concepts,
-  essays,
-  labs,
-  routeOfConcept,
-  routeOfEssay,
-  routeOfLab,
-} from '../adapters/astro/content.ts';
+import { alternatesByKey, concepts, routeOfConcept } from '../adapters/astro/content.ts';
+import { essayEnd } from '../components/reading/end.ts';
 import { asset, formatDate, href, useTranslations } from '../adapters/astro/i18n.ts';
 import { shelfBooks, siteShelf } from '../adapters/astro/shelf.ts';
 import { runIn } from '../core/chrome/runin.ts';
@@ -81,11 +78,11 @@ const discussed = data.concepts.flatMap((cid) => {
   return c === undefined ? [] : [{ href: href(routeOfConcept(c, locale), locale), label: c.data.prefLabel[locale] }];
 });
 
-// Next on the bridge: essays and labs of the next stratum, in this locale.
-const next = bridgeTarget(data.stratum, data.bridgesTo);
-const nextEssays =
-  next === null ? [] : (await essays(locale)).filter((e) => e.data.stratum === next && e.id !== entry.id);
-const nextLabs = next === null ? [] : (await labs(locale)).filter((l) => l.data.stratum === next);
+// What the essay leads to: the next reading on the bridge, the closest works and its place on the path.
+const end = await essayEnd(locale, entry.id, bridgeTarget(data.stratum, data.bridgesTo));
+const morphed = new Set(
+  [end.continuation.next, ...end.continuation.related].flatMap((w) => (w === null ? [] : [w.key])),
+);
 
 // The reading room's shelf is the corpus of this locale, oldest first: essays, then labs (ADR 0014);
 // the same list gives /<lang>/shelf.json its titles and links, which the room fetches once it is lit.
@@ -99,6 +96,7 @@ const IDS = {
   revisions: 'essay-revisions',
   concepts: 'essay-concepts',
   next: 'essay-next',
+  related: 'essay-related',
 } as const;
 ---
 
@@ -130,7 +128,7 @@ const IDS = {
         </a>
         <span class="essay__domains">{runIn(data.domains.slice(0, 3).map((d) => t(`domain.${d}`)))}</span>
       </p>
-      <h1 class="essay__title" id={IDS.title}>
+      <h1 class="essay__title" id={IDS.title} {...morphAttributes(morphName('essay', data.translationKey), 'heading')}>
         {data.title}
       </h1>
       {data.subtitle !== undefined && <p class="essay__subtitle">{data.subtitle}</p>}
@@ -177,45 +175,9 @@ const IDS = {
     </div>
 
     <footer class="essay__footer">
-      {next !== null && (
-        <nav class="bridge-next" aria-labelledby={IDS.next} data-stratum={next}>
-          <h2 class="essay__footer-title" id={IDS.next}>
-            <a href={href({ kind: 'stratum', stratum: next }, locale)}>
-              <StratumLabel stratum={next} locale={locale} quiet />
-              {t('bridge.next', { stratum: tc(`strata.${next}`) })}
-            </a>
-          </h2>
-          {(nextEssays.length > 0 || nextLabs.length > 0) && (
-            <div class="bridge-next__list">
-              {nextEssays.map((e) => (
-                <EssayCard
-                  locale={locale}
-                  href={href(routeOfEssay(e), locale)}
-                  title={e.data.title}
-                  description={e.data.description}
-                  stratum={e.data.stratum}
-                  published={e.data.published}
-                  readingMinutes={null}
-                  domains={e.data.domains}
-                  form={tc('form.essay')}
-                />
-              ))}
-              {nextLabs.map((l) => (
-                <EssayCard
-                  locale={locale}
-                  href={href(routeOfLab(l), locale)}
-                  title={l.data.title}
-                  description={l.data.description}
-                  stratum={l.data.stratum}
-                  published={l.data.published}
-                  readingMinutes={null}
-                  domains={l.data.domains}
-                  form={tc('form.lab')}
-                />
-              ))}
-            </div>
-          )}
-        </nav>
+      <Continuation locale={locale} stratum={data.stratum} end={end} ids={{ title: IDS.next, related: IDS.related }} />
+      {end.place !== null && end.first !== null && (
+        <ReadingPath locale={locale} place={end.place} first={end.first} morphed={morphed} />
       )}
       {discussed.length > 0 && (
         <nav class="essay__concepts" aria-labelledby={IDS.concepts}>

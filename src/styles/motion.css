@@ -19,13 +19,12 @@
 }
 
 /*
- * Cross-document view transitions (Chromium, Safari; Firefox navigates instantly). The opt-in is
- * unconditional and the motion is scaled by --motion instead: the reader's choice ([data-motion]) and the
- * OS setting both reach it, where a media query around @view-transition could only see the OS setting.
+ * Cross-document view transitions (Chromium, Safari; Firefox navigates instantly). The opt-in,
+ * `@view-transition { navigation: auto }`, is not here but inline in every <head> (BaseLayout, 404): Chromium
+ * must know it when <body> starts, and this stylesheet may arrive later (ADR 0015). It is unconditional, and the
+ * motion is scaled by --motion instead: the reader's choice ([data-motion]) and the OS setting both reach it,
+ * where a media query around @view-transition could only see the OS setting.
  */
-@view-transition {
-  navigation: auto;
-}
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) {
@@ -34,4 +33,34 @@
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-timing-function: var(--ease-standard);
+}
+
+/*
+ * The title morph (ADR 0015): the title of a work on a list and the heading of the work's page carry the same
+ * name (`--morph`, src/core/chrome/transition.ts), so following the link carries the title into the heading.
+ * The heading of a work's page is always named. A title elsewhere is named only while the reader follows its
+ * link: under the pointer, or holding the focus (a link takes the focus when clicked, and a page restored from
+ * the back/forward cache keeps it, so going back carries the heading home). A title the reader did not choose
+ * is never paired, so no title flies across the screen to meet a heading it shares a name with.
+ *
+ * Selectors, not a scroll-driven name: Chromium pairs no name set from a view timeline (on the old page the
+ * name is in the computed style yet is not captured; on the new page the timeline resolves after the reveal).
+ */
+[data-morph] {
+  view-transition-class: morph;
+}
+[data-morph='heading'],
+[data-morph='title']:is(:hover, :focus-within),
+:is(a:hover, a:focus) [data-morph='title'] {
+  view-transition-name: var(--morph);
+}
+::view-transition-group(.morph) {
+  animation-timing-function: var(--ease-standard);
+}
+/*
+ * A named element must be one box: a link or a span that wraps is fragmented, and that cancels the transition.
+ * No specificity, so a component that sets its own display (a block) keeps it.
+ */
+:where(a[data-morph], span[data-morph]) {
+  display: inline-block;
 }

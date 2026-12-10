@@ -23,6 +23,7 @@ import type { Locale } from '../core/domain/locale.ts';
 import reading from '../core/i18n/catalogs/reading.ts';
 import { parseDocumentMeta } from '../core/fold/meta.ts';
 import { domainsPresent, groupByStratum } from '../core/reading/essay.ts';
+import { morphName } from '../core/chrome/transition.ts';
 import chrome from '../core/i18n/catalogs/chrome.ts';
 import { alternatesForAll, essays, routeOfEssay, strata } from '../adapters/astro/content.ts';
 import { href, useTranslations } from '../adapters/astro/i18n.ts';
@@ -105,6 +106,7 @@ const alternates = alternatesForAll(() => ({ kind: 'essays' }));
                   published={e.data.published}
                   readingMinutes={minutes.get(e.id) ?? null}
                   domains={e.data.domains}
+                  morph={morphName('essay', e.data.translationKey)}
                 />
               ))}
             </div>

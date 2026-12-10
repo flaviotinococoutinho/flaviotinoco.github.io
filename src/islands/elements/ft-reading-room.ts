@@ -127,6 +127,9 @@ const srgbOf = (ctx: CanvasRenderingContext2D, color: string): Rgb => {
   return [r / 255, g / 255, b / 255];
 };
 
+/** Is the document being prerendered (Prerendering Revamped: document.prerendering)? */
+const prerendering = (): boolean => (document as Document & { readonly prerendering?: boolean }).prerendering === true;
+
 const idle = (run: () => void): void => {
   if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 1500 });
   else setTimeout(run, 200);
@@ -247,6 +250,9 @@ class FtReadingRoom extends HTMLElement {
       );
     }
     document.addEventListener('visibilitychange', () => this.#schedule(), { signal });
+    // A prerendered page (speculation rules, ADR 0015) may never be shown: the device is probed and the scene
+    // fetched and drawn only once the reader opens it (#evaluate waits while the document is prerendering).
+    document.addEventListener('prerenderingchange', evaluate, { once: true, signal });
     // The reader moving wakes a resting room (pace); the listeners are passive and do nothing else.
     this.#input = performance.now();
     this.dataset['pace'] = this.#pace;
@@ -534,7 +540,7 @@ class FtReadingRoom extends HTMLElement {
   }
 
   #evaluate(): void {
-    if (this.#canvas === null || this.#lost) return;
+    if (this.#canvas === null || this.#lost || prerendering()) return;
     this.#measure();
     const mode = this.#decide();
     this.dataset['stage'] = this.#stage;

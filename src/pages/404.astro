@@ -8,8 +8,9 @@
  * that locale's home and main sections. The document language is the default
  * locale; the English column overrides it.
  *
- * It mirrors BaseLayout's document shell (fonts, global styles, the pre-paint
- * preference script and its CSP hash, the glyph sprite) but not its
+ * It mirrors BaseLayout's document shell (fonts, global styles, the inline
+ * view-transition opt-in and the pre-paint preference script with their CSP
+ * hashes, the glyph sprite) but not its
  * monolingual header/footer. Every URL is absolute and carries the base path
  * (href/asset from the i18n adapter), so the page works wherever it is served.
  * No island is used: the page ships no JavaScript besides the pre-paint script.
@@ -26,10 +27,13 @@ import common from '../core/i18n/catalogs/common.ts';
 import chrome from '../core/i18n/catalogs/chrome.ts';
 import { asset, href, useTranslations } from '../adapters/astro/i18n.ts';
 import { PREFS_INIT_HASH, PREFS_INIT_SCRIPT } from '../adapters/astro/prefs-init.ts';
+import { viewTransitionStyle } from '../adapters/astro/navigation.ts';
 import type { Route } from '../core/i18n/routes.ts';
 
 const DOCUMENT_LOCALE: Locale = 'pt-BR';
 Astro.csp?.insertScriptHash(PREFS_INIT_HASH);
+const optIn = viewTransitionStyle();
+Astro.csp?.insertStyleHash(optIn.hash);
 
 const columns = LOCALES.map((locale) => {
   const t = useTranslations(common, locale);
@@ -58,6 +62,7 @@ const pageTitle = `${columns.map((col) => col.title).join(' · ')} · ${siteName
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style is:inline set:html={optIn.text} />
     <script is:inline set:html={PREFS_INIT_SCRIPT} />
     <title>{pageTitle}</title>
     <meta name="robots" content="noindex" />

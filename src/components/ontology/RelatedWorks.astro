@@ -27,24 +27,12 @@ const { locale, work: ref, level = 2 } = Astro.props;
 const site = await siteOntology();
 const { taxonomy, ic, graph } = site.ontology;
 const work = site.workOfEntry(ref.collection, ref.id);
-const { t } = ontologyText(locale);
+const { t, reason } = ontologyText(locale);
 const related =
   work === undefined || work.locale !== locale ? [] : relatedWorks(taxonomy, ic, work, site.works[locale], 3);
-// Labels as authored: lower-casing would break proper names (Huffman, Fourier, Lyapunov).
 const label = (id: ConceptId): string => graph.concepts.get(id)?.prefLabel[locale] ?? id;
-const listFormat = new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' });
-const reasonOf = (other: (typeof related)[number]['work']): string | undefined => {
-  if (work === undefined) return undefined;
-  const r = relationReason(taxonomy, ic, work, other);
-  switch (r.kind) {
-    case 'shared':
-      return t('works.shares', { concepts: listFormat.format(r.concepts.slice(0, 4).map(label)) });
-    case 'closest':
-      return t('works.closest', { a: label(r.a), b: label(r.b) });
-    case 'none':
-      return undefined;
-  }
-};
+const reasonOf = (other: (typeof related)[number]['work']): string | undefined =>
+  work === undefined ? undefined : reason(relationReason(taxonomy, ic, work, other), label);
 const Heading = `h${String(level)}` as 'h2' | 'h3';
 const headingId = `related-works-${ref.collection}-${ref.id.replace(/[^a-z0-9-]/gu, '-')}`;
 ---
@@ -55,7 +43,7 @@ const headingId = `related-works-${ref.collection}-${ref.id.replace(/[^a-z0-9-]/
     <p class="related-works__note ui">{t('works.relatedNote')}</p>
     <ol class="related-works__list" role="list">
       {related.map((r) => (
-        <WorkItem work={r.work} locale={locale} block="related-works" reason={reasonOf(r.work)} />
+        <WorkItem work={r.work} locale={locale} block="related-works" reason={reasonOf(r.work)} morph />
       ))}
     </ol>
   </section>

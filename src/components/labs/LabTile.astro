@@ -10,6 +10,7 @@
  * tile carries the stratum's glyph and label under the link, outside its accessible name. On a stratum page the
  * heading of the page names it, and the mark would repeat it on every tile.
  */
+import { morphAttributes } from '../../core/chrome/transition.ts';
 import type { Locale } from '../../core/domain/locale.ts';
 import type { Stratum } from '../../core/domain/strata.ts';
 import type { Widget } from '../../core/labs/widgets.ts';
@@ -23,13 +24,17 @@ export interface Props {
   readonly widget: Widget;
   /** Shows the stratum's mark (glyph + label) under the tile, in this locale. */
   readonly locale?: Locale;
+  /** Morph name of the lab (morphName), where it appears once on the page: the title morphs into its heading. */
+  readonly morph?: string | undefined;
 }
 
-const { href, title, stratum, widget, locale } = Astro.props;
+const { href, title, stratum, widget, locale, morph } = Astro.props;
 ---
 
 <a class="lab-tile" href={href} data-stratum={stratum}>
   <LabThumbnail widget={widget} />
-  <span class="lab-tile__title">{title}</span>
+  <span class="lab-tile__title" {...morphAttributes(morph ?? null, 'title')}>
+    {title}
+  </span>
 </a>
 {locale !== undefined && <StratumMark class="lab-tile__stratum" stratum={stratum} locale={locale} size="s" />}

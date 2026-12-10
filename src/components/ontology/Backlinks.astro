@@ -68,13 +68,15 @@ if (Astro.props.concept !== undefined) {
   key = `${ref.collection}-${ref.id.replace(/[^a-z0-9-]/gu, '-')}`;
 }
 const Heading = `h${String(level)}` as 'h2' | 'h3';
+// On a concept page each work appears once, so its title can morph into the work's heading (ADR 0015).
+const morph = Astro.props.concept !== undefined;
 const headingId = `backlinks-${key}`;
 ---
 
 {items.length > 0 && bare && (
   <ul class="backlinks__list" role="list">
     {items.map((i) => (
-      <WorkItem work={i.work} locale={locale} block="backlinks" reason={i.reason} />
+      <WorkItem work={i.work} locale={locale} block="backlinks" reason={i.reason} morph={morph} />
     ))}
   </ul>
 )}
@@ -84,7 +86,7 @@ const headingId = `backlinks-${key}`;
     {note !== null && <p class="backlinks__note ui">{note}</p>}
     <ul class="backlinks__list" role="list">
       {items.map((i) => (
-        <WorkItem work={i.work} locale={locale} block="backlinks" reason={i.reason} />
+        <WorkItem work={i.work} locale={locale} block="backlinks" reason={i.reason} morph={morph} />
       ))}
     </ul>
   </section>

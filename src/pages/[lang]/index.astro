@@ -47,6 +47,7 @@ import { STRATA, STRATUM_SPECS } from '../../core/domain/strata.ts';
 import { FORM_GLYPH } from '../../core/domain/facets.ts';
 import { AXES, disciplinesOf, latestByAxis } from '../../core/domain/scope.ts';
 import { runIn } from '../../core/chrome/runin.ts';
+import { morphAttributes, morphName } from '../../core/chrome/transition.ts';
 
 export const getStaticPaths = localeStaticPaths;
 
@@ -206,7 +207,7 @@ const feed = asset(`${localeCodec.encode(locale)}/rss.xml`);
         <ul class="entry-list" role="list">
           {recent.map((e) => (
             <li class="entry">
-              <h3 class="entry__title">
+              <h3 class="entry__title" {...morphAttributes(morphName('essay', e.data.translationKey), 'title')}>
                 <a href={href(routeOfEssay(e), locale)}>{e.data.title}</a>
               </h3>
               <p class="entry__description">{e.data.description}</p>
@@ -282,6 +283,7 @@ const feed = asset(`${localeCodec.encode(locale)}/rss.xml`);
                   stratum={l.data.stratum}
                   widget={l.data.widget}
                   locale={locale}
+                  morph={morphName('lab', l.data.translationKey)}
                 />
               </li>
             ))}

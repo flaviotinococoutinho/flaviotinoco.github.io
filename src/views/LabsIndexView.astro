@@ -13,6 +13,7 @@ import type { Locale } from '../core/domain/locale.ts';
 import common from '../core/i18n/catalogs/common.ts';
 import labsCatalog from '../core/i18n/catalogs/labs.ts';
 import { groupByStratum } from '../core/reading/essay.ts';
+import { morphName } from '../core/chrome/transition.ts';
 import { alternatesForAll, labs, routeOfLab } from '../adapters/astro/content.ts';
 import { href, useTranslations } from '../adapters/astro/i18n.ts';
 
@@ -56,6 +57,7 @@ const title = tc('nav.labs');
                   description={l.data.description}
                   stratum={l.data.stratum}
                   widget={l.data.widget}
+                  morph={morphName('lab', l.data.translationKey)}
                 />
               </li>
             ))}

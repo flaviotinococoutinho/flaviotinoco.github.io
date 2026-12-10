@@ -215,7 +215,9 @@ diretiva explícita > frontmatter > dicionário:
   medida de 66 caracteres. Hifenização por idioma (`lang`), desligável pelo leitor.
 - Espaço: potências de φ; coluna de leitura e coluna de margem na razão φ:1.
 - Tempo: durações em milissegundos de Fibonacci; toda animação tem estado final como padrão; preferências
-  do leitor sobrepõem as do sistema; _view transitions_ nativas entre páginas.
+  do leitor sobrepõem as do sistema; _view transitions_ nativas entre páginas, com a adesão em linha no
+  `<head>` de toda página, em que o título que o leitor segue passa da lista ao cabeçalho da sua página; a
+  página seguinte vem pré-renderizada por regras de especulação ([ADR 0015](adr/0015-navegacao-entre-obras.md)).
 - Cor: o projeto prevê verificar a paleta com `scripts/verify-palette.ts`, considerando contraste WCAG AAA para texto, APCA,
   gama sRGB, separabilidade CIEDE2000 sob protanopia/deuteranopia/tritanopia e luminosidade monótona sob
   acromatopsia. Cor nunca é o único portador de significado.

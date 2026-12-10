@@ -3,6 +3,7 @@
  * One lab in the labs index: build-time preview, simplex glyph of its stratum,
  * title (link), the result the lab makes tangible and its description.
  */
+import { morphAttributes } from '../../core/chrome/transition.ts';
 import type { Locale } from '../../core/domain/locale.ts';
 import type { Stratum } from '../../core/domain/strata.ts';
 import labsCatalog from '../../core/i18n/catalogs/labs.ts';
@@ -22,9 +23,11 @@ export interface Props {
   readonly widget: Widget;
   /** Heading level of the title inside its list. */
   readonly level?: 2 | 3 | 4;
+  /** Morph name of the lab (morphName), where it appears once on the page: the title morphs into its heading. */
+  readonly morph?: string | undefined;
 }
 
-const { locale, href, title, theorem, description, stratum, widget, level = 3 } = Astro.props;
+const { locale, href, title, theorem, description, stratum, widget, level = 3, morph } = Astro.props;
 const t = useTranslations(labsCatalog, locale);
 const Heading = `h${level}` as const;
 ---
@@ -33,7 +36,7 @@ const Heading = `h${level}` as const;
   <LabThumbnail widget={widget} />
   <div class="lab-card__body">
     <StratumLabel stratum={stratum} locale={locale} quiet />
-    <Heading class="lab-card__title">
+    <Heading class="lab-card__title" {...morphAttributes(morph ?? null, 'title')}>
       <a href={href}>{title}</a>
     </Heading>
     <p class="lab-card__theorem">
