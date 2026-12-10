@@ -6,19 +6,21 @@ import { describe, expect, it } from 'vitest';
 import { fc, test } from '@fast-check/vitest';
 import {
   EPSILON,
-  ESSAY_PIPELINE,
-  FIELDS,
-  MAX_STAGES,
   SOURCE,
-  STAGES,
-  STAGE_ALPHABET,
   codeOfStages,
   entropyOf,
   jointMatrix,
   run,
   stagesOf,
-  type Stage,
 } from '../../../src/core/labs/pipeline.ts';
+import {
+  ESSAY_PIPELINE,
+  FIELDS,
+  MAX_STAGES,
+  STAGES,
+  STAGE_ALPHABET,
+  type Stage,
+} from '../../../src/core/labs/vocabulary/pipeline.ts';
 
 const stage = fc.constantFrom(...STAGES);
 const pipeline = fc.array(stage, { maxLength: MAX_STAGES });

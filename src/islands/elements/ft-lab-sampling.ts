@@ -15,21 +15,11 @@ import { frequency, upTo } from '../../core/labs/format.ts';
 import { functionPath, polylinePath, stemsPath } from '../../core/labs/path.ts';
 import { sinusoid, windowSeconds } from '../../core/labs/sampling.ts';
 import { linearScale } from '../../core/labs/scale.ts';
-import { samplingSummary } from '../../core/labs/summary.ts';
+import { samplingSummary } from '../../core/labs/summary/sampling.ts';
 import { looseTicks, ticksWithin } from '../../core/labs/ticks.ts';
 import type { ParamSpec, Widget } from '../../core/labs/widgets.ts';
 import { loadSignal, type SignalKernel } from '../../adapters/wasm/signal.ts';
-import {
-  clear,
-  drawAxes,
-  LabElement,
-  legend,
-  markerPath,
-  plot,
-  svg,
-  ticks,
-  type ControlOptions,
-} from './ft-lab-kit.ts';
+import { clear, drawAxes, LabElement, legend, markerPath, plot, svg, ticks, type ControlOptions } from '../lab-kit.ts';
 
 const W = 640;
 const H = 300;

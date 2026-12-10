@@ -14,7 +14,7 @@ import { fixed, upTo } from '../../core/labs/format.ts';
 import { detectPeriod, exponentSign, PERIOD_DOUBLINGS, toneMap } from '../../core/labs/logistic.ts';
 import { cobwebPoints, functionPath, polylinePath } from '../../core/labs/path.ts';
 import { linearScale } from '../../core/labs/scale.ts';
-import { logisticSummary } from '../../core/labs/summary.ts';
+import { logisticSummary } from '../../core/labs/summary/logistic.ts';
 import { ticksWithin } from '../../core/labs/ticks.ts';
 import type { ParamSpec, Widget } from '../../core/labs/widgets.ts';
 import { loadDynamics, type DynamicsKernel } from '../../adapters/wasm/dynamics.ts';
@@ -30,7 +30,7 @@ import {
   ticks,
   type ControlOptions,
   type LabKey,
-} from './ft-lab-kit.ts';
+} from '../lab-kit.ts';
 
 const R_MIN = 2.5;
 const R_MAX = 4;

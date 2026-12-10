@@ -2,10 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { test, fc } from '@fast-check/vitest';
 import {
-  EVENT_ALPHABET,
   FLAG_NAMES,
   NO_FLAGS,
-  PLAYER_EVENTS,
   PLAYER_STATES,
   TRANSITIONS,
   applyToFlags,
@@ -22,7 +20,8 @@ import {
   step,
   type PlayerState,
 } from '../../../src/core/labs/flags.ts';
-import { flagsSummary } from '../../../src/core/labs/summary.ts';
+import { flagsSummary } from '../../../src/core/labs/summary/flags.ts';
+import { EVENT_ALPHABET, PLAYER_EVENTS } from '../../../src/core/labs/vocabulary/flags.ts';
 
 const event = fc.constantFrom(...PLAYER_EVENTS);
 const history = fc.array(event, { maxLength: 24 });

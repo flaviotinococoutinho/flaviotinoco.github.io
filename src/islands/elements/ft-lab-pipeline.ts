@@ -14,22 +14,20 @@
  * same operation on a string.
  */
 import { fixed, upTo } from '../../core/labs/format.ts';
+import { jointMatrix, run, stagesOf } from '../../core/labs/pipeline.ts';
 import {
   ESSAY_PIPELINE,
   FIELDS,
   MAX_STAGES,
   STAGES,
   STAGE_CODE,
-  jointMatrix,
-  run,
-  stagesOf,
   type Stage,
-} from '../../core/labs/pipeline.ts';
-import { pipelineSummary } from '../../core/labs/summary.ts';
+} from '../../core/labs/vocabulary/pipeline.ts';
+import { pipelineSummary } from '../../core/labs/summary/pipeline.ts';
 import { runIn } from '../../core/chrome/runin.ts';
 import type { ParamSpec, Widget } from '../../core/labs/widgets.ts';
 import { loadInformation, type InformationKernel } from '../../adapters/wasm/information.ts';
-import { html, LabElement, type ControlOptions } from './ft-lab-kit.ts';
+import { html, LabElement, type ControlOptions } from '../lab-kit.ts';
 
 class FtLabPipeline extends LabElement<InformationKernel> {
   readonly widget: Widget = 'pipeline';

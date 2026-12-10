@@ -13,7 +13,7 @@ import { firstCrest, GIBBS_PEAK, waveform, type Waveform } from '../../core/labs
 import { fixed, percent, upTo } from '../../core/labs/format.ts';
 import { functionPath, polylinePath } from '../../core/labs/path.ts';
 import { linearScale } from '../../core/labs/scale.ts';
-import { fourierSummary } from '../../core/labs/summary.ts';
+import { fourierSummary } from '../../core/labs/summary/fourier.ts';
 import { ticksWithin } from '../../core/labs/ticks.ts';
 import type { ParamSpec, Widget } from '../../core/labs/widgets.ts';
 import { loadSignal, type SignalKernel } from '../../adapters/wasm/signal.ts';
@@ -27,7 +27,7 @@ import {
   ticks,
   type ControlOptions,
   type LabKey,
-} from './ft-lab-kit.ts';
+} from '../lab-kit.ts';
 
 const W = 640;
 const H = 320;

@@ -17,18 +17,10 @@
  * which "stopped" is the all-false configuration of the essay's trace table.
  */
 import { absurd } from '../algebra/match.ts';
-
-export const PLAYER_EVENTS = ['play', 'pause', 'stop', 'rewind'] as const;
-export type PlayerEvent = (typeof PLAYER_EVENTS)[number];
+import { EVENT_CODE, PLAYER_EVENTS, type PlayerEvent } from './vocabulary/flags.ts';
 
 export const PLAYER_STATES = ['stopped', 'playing', 'paused', 'rewinding'] as const;
 export type PlayerState = (typeof PLAYER_STATES)[number];
-
-/** One letter per event: the lab's state string, permalink and scrolly steps are words over this alphabet. */
-export const EVENT_CODE: Readonly<Record<PlayerEvent, string>> = { play: 'p', pause: 'a', stop: 's', rewind: 'r' };
-export const EVENT_ALPHABET = PLAYER_EVENTS.map((e) => EVENT_CODE[e]).join('');
-/** Longest history the lab keeps (the oldest events stay; further ones are not appended). */
-export const MAX_EVENTS = 24;
 
 /** The events a code word spells; letters outside the alphabet are skipped (the parameter spec rejects them earlier). */
 export const eventsOf = (code: string): readonly PlayerEvent[] =>

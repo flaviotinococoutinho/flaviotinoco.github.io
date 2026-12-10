@@ -7,8 +7,9 @@
  */
 import type { Locale } from '../../core/domain/locale.ts';
 import labsCatalog from '../../core/i18n/catalogs/labs.ts';
-import { FLAG_NAMES, PLAYER_STATES, run, type PlayerEvent } from '../../core/labs/flags.ts';
-import { flagsSummary } from '../../core/labs/summary.ts';
+import { FLAG_NAMES, PLAYER_STATES, run } from '../../core/labs/flags.ts';
+import type { PlayerEvent } from '../../core/labs/vocabulary/flags.ts';
+import { flagsSummary } from '../../core/labs/summary/flags.ts';
 import { useTranslations } from '../../adapters/astro/i18n.ts';
 
 export interface Props {

@@ -9,9 +9,10 @@ deployed to GitHub Pages as a project site under `/flaviotinoco.github.io/`.
 - `src/core/**` — functional core: pure, deterministic, total TypeScript. Business rules live here only.
 - `src/adapters/unified/` — one remark/rehype stage per file; order and contracts in `pipeline.ts`.
 - `src/adapters/astro/`, `src/adapters/wasm/` — glue to Astro (i18n, content queries, fonts) and to the kernels.
-- `src/islands/` — `registry.ts` (the only global script) lazy-loads `elements/ft-*.ts` custom elements;
-  `scenes/` holds what an element imports on demand after deciding to use it (the three.js reading room and the
-  room's Web Audio sound, ADR 0014).
+- `src/islands/` — `registry.ts` (the only global script) lazy-loads `elements/ft-*.ts` custom elements, and
+  every file there is one; helper modules that are not elements (`lab-kit.ts`, the preference and sound stores)
+  sit at the root, outside that glob. `scenes/` holds what an element imports on demand after deciding to use it
+  (the three.js reading room and the room's Web Audio sound, ADR 0014).
 - `src/views/` compose pages; `src/components/` are stateless; `src/pages/` only dispatch routes and serve the
   per-locale endpoints (RSS, `palette.json`, `preferences.json`: chrome content fetched on demand, ADR 0009;
   `card/<kind>/<slug>.png`: the share cards, described by `src/core/chrome/card.ts`, rendered by satori + resvg).

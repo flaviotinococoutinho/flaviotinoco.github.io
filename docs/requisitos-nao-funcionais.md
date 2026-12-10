@@ -50,9 +50,9 @@ Medições de 30/11/2026 (`pnpm build` e `pnpm check:budgets` sobre o `main`):
 | Núcleos WebAssembly                  | 16,0 + 10,2 + 7,5 KiB (signal, information, dynamics) | 48 KiB cada |
 | Cena da sala de leitura              | 137,8 KiB em gzip                                     | 140 KiB     |
 | Elemento que decide carregar a sala  | 4,6 KiB em gzip                                       | 16 KiB      |
-| Maior módulo sob demanda fora a cena | 15,4 KiB em gzip (`ft-lab-kit`)                       | 16 KiB      |
+| Maior módulo sob demanda fora a cena | 15,4 KiB em gzip (`lab-kit`)                          | 16 KiB      |
 
-A cena e `ft-lab-kit` estão a menos de 2 % e 4 % do teto: qualquer acréscimo neles pede, antes, uma redução
+A cena e `lab-kit` estão a menos de 2 % e 4 % do teto: qualquer acréscimo neles pede, antes, uma redução
 equivalente. O custo marginal da ontologia foi estimado em 21/10/2026 em ≈ 1,1 KiB de HTML por conceito no
 mapa e ≈ 0,27 KiB na árvore. A sala é automática por padrão: é baixada depois da primeira pintura, só em
 ensaios e só onde o aparelho dá conta (nunca com economia de dados, contraste aumentado ou renderizador por

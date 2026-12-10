@@ -2,14 +2,12 @@
 import { describe, expect, it } from 'vitest';
 import { LOCALES } from '../../../src/core/domain/locale.ts';
 import { GIBBS_FRACTION } from '../../../src/core/labs/fourier.ts';
-import {
-  channelSummary,
-  cltSummary,
-  entropySummary,
-  fourierSummary,
-  logisticSummary,
-  samplingSummary,
-} from '../../../src/core/labs/summary.ts';
+import { channelSummary } from '../../../src/core/labs/summary/channel.ts';
+import { cltSummary } from '../../../src/core/labs/summary/clt.ts';
+import { entropySummary } from '../../../src/core/labs/summary/entropy.ts';
+import { fourierSummary } from '../../../src/core/labs/summary/fourier.ts';
+import { logisticSummary } from '../../../src/core/labs/summary/logistic.ts';
+import { samplingSummary } from '../../../src/core/labs/summary/sampling.ts';
 
 describe('summaries', () => {
   for (const locale of LOCALES) {

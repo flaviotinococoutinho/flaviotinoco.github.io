@@ -1,14 +1,16 @@
 /**
- * Shared shell of the ft-lab-* elements. NOT an element: no page contains <ft-lab-kit>, so the islands
- * registry never loads it by tag; every lab module imports it, and Vite emits it once as a shared chunk.
+ * Shared shell of the ft-lab-* elements. Not an element, so it lives outside src/islands/elements/: the
+ * registry's glob (./elements/ft-*.ts) would give it a loader that no tag ever calls, and the bundler would
+ * build the module's namespace object for that import() (about 0.2 KiB of gzip in this chunk). Every lab
+ * module imports it by name, and the bundler emits it once as a shared chunk.
  *
  * What every lab gets from {@link LabElement}:
  *   - configuration from data-* attributes written at build time (src/core/labs/embed.ts): data-widget,
  *     data-locale, data-state, data-href, data-title, data-permalink;
  *   - native, labelled controls generated from the widget's parameter table (src/core/labs/widgets.ts):
  *     range inputs with units in aria-valuetext, radio groups, checkboxes, text fields;
- *   - updates coalesced into one requestAnimationFrame; the text alternative (a sentence built in
- *     src/core/labs/summary.ts) written to an aria-live="polite" region at most once per 700 ms, after the
+ *   - updates coalesced into one requestAnimationFrame; the text alternative (a sentence built by the lab's
+ *     module in src/core/labs/summary/) written to an aria-live="polite" region at most once per 700 ms, after the
  *     reader pauses (WCAG 2.2 SC 4.1.3 Status Messages, without chatter while a slider moves);
  *   - the kernel loaded lazily: the registry imports the element module only when it nears the viewport,
  *     and the element fetches its WebAssembly module when it is actually visible or on the first
@@ -24,11 +26,11 @@
  * Kernel results are copied out of linear memory by the wrappers (src/adapters/wasm/*), so no element ever
  * keeps a typed-array view that a memory.grow could detach.
  */
-import { absurd } from '../../core/algebra/match.ts';
-import { parseLocale, type Locale } from '../../core/domain/locale.ts';
-import catalog from '../../core/i18n/catalogs/labs.ts';
-import { translator, type Params } from '../../core/i18n/messages.ts';
-import { upTo } from '../../core/labs/format.ts';
+import { absurd } from '../core/algebra/match.ts';
+import { parseLocale, type Locale } from '../core/domain/locale.ts';
+import catalog from '../core/i18n/catalogs/labs.ts';
+import { translator, type Params } from '../core/i18n/messages.ts';
+import { upTo } from '../core/labs/format.ts';
 import {
   decodeLabHash,
   encodeLabHash,
@@ -37,9 +39,9 @@ import {
   snapNumber,
   checkParam,
   type LabState,
-} from '../../core/labs/state.ts';
-import type { Scale } from '../../core/labs/scale.ts';
-import { PARAMS, defaultState, type ParamSpec, type ParamValue, type Widget } from '../../core/labs/widgets.ts';
+} from '../core/labs/state.ts';
+import type { Scale } from '../core/labs/scale.ts';
+import { PARAMS, defaultState, type ParamSpec, type ParamValue, type Widget } from '../core/labs/widgets.ts';
 
 export type LabKey = keyof (typeof catalog)['en'];
 export type Translate = (key: LabKey, params?: Params) => string;

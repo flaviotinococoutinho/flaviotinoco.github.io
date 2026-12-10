@@ -22,11 +22,11 @@ import {
 import { fixed, percent, upTo } from '../../core/labs/format.ts';
 import { linearScale } from '../../core/labs/scale.ts';
 import type { LabState } from '../../core/labs/state.ts';
-import { entropySummary } from '../../core/labs/summary.ts';
+import { entropySummary } from '../../core/labs/summary/entropy.ts';
 import { ticksWithin } from '../../core/labs/ticks.ts';
 import type { ParamSpec, Widget } from '../../core/labs/widgets.ts';
 import { loadInformation, type InformationKernel } from '../../adapters/wasm/information.ts';
-import { clear, LabElement, markerPath, plot, svg, type ControlOptions, type LabKey } from './ft-lab-kit.ts';
+import { clear, LabElement, markerPath, plot, svg, type ControlOptions, type LabKey } from '../lab-kit.ts';
 
 const W = 640;
 const ROWS = 12;

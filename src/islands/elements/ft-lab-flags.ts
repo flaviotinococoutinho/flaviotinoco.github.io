@@ -14,10 +14,7 @@
  * scrolly steps and the "undo" button are all the same operation on a string.
  */
 import {
-  EVENT_CODE,
   FLAG_NAMES,
-  MAX_EVENTS,
-  PLAYER_EVENTS,
   PLAYER_STATES,
   bitsOf,
   configurations,
@@ -27,13 +24,13 @@ import {
   minRedundancy,
   redundancy,
   run,
-  type PlayerEvent,
 } from '../../core/labs/flags.ts';
+import { EVENT_CODE, MAX_EVENTS, PLAYER_EVENTS, type PlayerEvent } from '../../core/labs/vocabulary/flags.ts';
 import { fixed, percent, upTo } from '../../core/labs/format.ts';
-import { flagsSummary } from '../../core/labs/summary.ts';
+import { flagsSummary } from '../../core/labs/summary/flags.ts';
 import type { Widget } from '../../core/labs/widgets.ts';
 import { loadInformation, type InformationKernel } from '../../adapters/wasm/information.ts';
-import { html, LabElement } from './ft-lab-kit.ts';
+import { html, LabElement } from '../lab-kit.ts';
 
 const N = FLAG_NAMES.length;
 const K = PLAYER_STATES.length;

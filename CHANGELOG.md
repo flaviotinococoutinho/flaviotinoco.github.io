@@ -93,6 +93,14 @@ próprio frontmatter.
   regular, até o peso 500, e o navegador sintetiza negrito e itálico enquanto a fonte não chega, mais perto da
   forma final do que o regular de antes; nos cartões de compartilhamento o texto se move até 2 px; o HTML é o
   mesmo.
+- Laboratórios, o que cada página baixa: o kit sai de `src/islands/elements/` para `src/islands/lab-kit.ts`, ao
+  lado dos outros módulos de apoio (em `elements/`, o glob do registro lhe dava um carregador que nenhuma tag
+  chama, e o Rolldown 1.4 monta o objeto de namespace do módulo para esse `import()`; toda tag `ft-*` volta a
+  ser um arquivo de `elements/`, e todo arquivo de lá uma tag). A alternativa em texto de cada laboratório ganha
+  módulo próprio (`src/core/labs/summary/`), e o que a tabela de parâmetros lê dos laboratórios de flags e do
+  pipeline sai dos modelos (`src/core/labs/vocabulary/`): o pedaço que todo laboratório baixa deixa de levar as
+  frases dos outros sete e os dois modelos, e fica em 15,1 KiB em gzip (teto de 16). Cada página de laboratório
+  baixa de 2,6 a 3,8 KiB a menos em gzip.
 - Sala de leitura, objetos modelados sobre objetos reais ([ADR 0014](docs/adr/0014-sala-de-leitura.md), decisão
   20; [plano de 10/12/2026](docs/planos/2026-12-10-vela-e-objetos.md)):
   - a vela fica num castiçal de latão torneado, com copo e escorridos que se formam e são consumidos com a
