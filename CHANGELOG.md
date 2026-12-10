@@ -26,10 +26,11 @@ próprio frontmatter.
 - Sala de leitura ([ADR 0014](docs/adr/0014-sala-de-leitura.md)): nos ensaios, uma cena three.js (mesa,
   estante, janela com chuva, vela) atrás do texto, que continua sobre uma folha opaca com os tokens de papel.
   A decisão de mostrá-la é uma função pura (`src/core/chrome/room.ts`): nada é baixado com economia de dados,
-  contraste aumentado ou renderizador por software; com movimento reduzido fica um quadro. A sala é calculada do site: a estante é o acervo (uma lombada por ensaio,
-  um caderno por laboratório, cor do estrato), a obra lida fica sobre a mesa sob o simplexo do seu estrato, a
-  vela queima com o progresso da leitura e a chuva cede no fim. Preferência `room` (automática por padrão,
-  ligada, desligada) no painel; tokens `--room-*`; dependência `three` 0.187.0, isolada num módulo sob demanda.
+  contraste aumentado ou renderizador por software; com movimento reduzido fica um quadro. A sala é calculada
+  do site: a estante é o acervo (uma lombada por ensaio, um caderno por laboratório, cor do estrato), a obra
+  lida fica sobre a mesa sob o simplexo do seu estrato, a vela queima com o progresso da leitura e a chuva cede
+  no fim. Preferência `room` (automática por padrão, ligada, desligada) no painel; tokens `--room-*`;
+  dependência `three` 0.187.0, isolada num módulo sob demanda.
 - Laboratório `pipeline` ("O pipeline"): um pipeline de ETL de até seis etapas sobre uma distribuição exata de
   144 vendas; depois de cada etapa, a informação mútua com a venda inteira e com uma pergunta escolhida pelo
   leitor, calculada por `information.wasm`, e a etapa em que a pergunta deixa de ser respondida
@@ -45,12 +46,14 @@ próprio frontmatter.
   sala de leitura começa tão gasta quanto o leitor a deixou.
 - Orçamentos: todo módulo do pacote do site passa a ter teto de 16 KiB em gzip, e a cena da sala de leitura,
   de 140 KiB (`pnpm check:budgets`).
-
-- Frentes temáticas e orientação de lugar digital na página inicial (`Frentes de investigação` com marcas
-  vetoriais estruturais para engenharia de software, otimização, sistemas de informação e filosofia aplicada;
-  destaque triplo para Laboratório, Ontologia e Fórmulas em palavras), marcação facetada de domínios nos cartões
-  e cabeçalhos de ensaio, linha de suspensão (`hangline`) nos ensaios e distinção geométrica por traço tracejado
-  para objeções dialéticas no mapa do argumento.
+- Página inicial, "Do que este site trata": as onze disciplinas em cinco frentes, geradas do modelo de escopo,
+  cada frente com o seu glifo, as suas disciplinas e a obra mais recente. A obra vem de um emparelhamento máximo
+  entre frentes e obras (algoritmo de caminhos aumentantes de Kuhn, `latestByAxis` em
+  `src/core/domain/scope.ts`): uma obra com disciplinas de duas frentes aparece numa só, nenhuma frente que tem
+  obras fica vazia, e obras do mesmo dia se ordenam pela chave de tradução, para que as duas línguas mostrem as
+  mesmas obras. A abertura ("Onze disciplinas em cinco frentes") é testada contra o modelo. Ao lado do
+  Laboratório e da Ontologia, um terceiro destaque: Fórmulas em palavras. Os domínios de cada obra aparecem nos
+  cartões e no cabeçalho do ensaio, que termina numa linha de suspensão (`hangline`).
 - Três novos ensaios bilíngues (`O registro não é a coisa`, `O ótimo é inimigo do prazo` e `Mudar sem quebrar`),
   onze conceitos SKOS (sistemas de informação, registro, transação, idempotência, lei de Amdahl, algoritmo de
   aproximação, complexidade essencial e acidental, camadas de ritmo, gramática visual, registro de decisão
@@ -138,7 +141,6 @@ próprio frontmatter.
   por seção com pontilhado guia; `sectionWords` e `sectionMinutes`) e abre o corpo de todo ensaio, antes da
   epígrafe e do parágrafo de abertura (contrato editorial); o resumo segue a medida do texto; "Revisado em" leva ao
   histórico; no índice de ensaios, cada estrato mostra a pergunta-guia e o método, na margem nas telas largas.
-
 - Ambiente rústico em todo ensaio ([ADR 0014](docs/adr/0014-sala-de-leitura.md), decisão 17): o artigo é uma
   folha de papel no seu suporte de madeira, sobre uma mesa velha, só com CSS (`room.css`, `--wood-image` em
   `texture.css`): sem script, sem download, sem movimento. A sala em 3D é a versão acesa. A mesa dá lugar à cena
@@ -162,8 +164,6 @@ próprio frontmatter.
 - Faceta de domínio: `technology` passa a `information-technology`; entram `software-architecture`,
   `systems-design`, `systems-optimization` e `data-engineering`; quatro ensaios e treze conceitos foram
   reclassificados (sem mudança de prosa; a revisão está registrada em cada ensaio).
-- Página inicial: as "frentes de investigação" passam a ser geradas do modelo de escopo (cinco frentes, com
-  suas disciplinas e a obra mais recente de cada uma); os simplexos acompanham a seção da ponte.
 - Esquema de conteúdo: o `widget` de um laboratório deriva de `WIDGETS` (uma lista só).
 - Contrato editorial do corpus (`tests/unit/content/syntax.test.ts`): a data de publicação e a nota de
   proveniência combinadas valem só para os nove textos-semente (lista fechada, conferida nas duas línguas);
@@ -187,14 +187,8 @@ próprio frontmatter.
 - Laboratório "O pipeline": as duas barras de cada etapa (uma delas na cor dos links) passam a um indicador só,
   contorno e preenchimento; o preenchimento, a pergunta, nunca passa do contorno, a venda inteira, o que é a
   própria desigualdade do processamento de dados.
-- Página inicial: a obra "mais recente" de cada frente passa a vir de um emparelhamento máximo entre frentes e
-  obras (algoritmo de caminhos aumentantes de Kuhn, `latestByAxis` em `src/core/domain/scope.ts`): uma obra com
-  disciplinas de duas frentes aparece numa só ("Flags e estados" e "O pipeline" apareciam duas vezes cada), e
-  nenhuma frente que tem obras fica vazia. Obras do mesmo dia se ordenam pela chave de tradução, e não pelo
-  título traduzido, para que as duas línguas mostrem as mesmas obras.
 - Índice dos laboratórios: a abertura não diz mais quantos são nem de que áreas ("Seis laboratórios… de sinais,
-  informação, dinâmica e probabilidade" já eram oito, de mais áreas); cada cartão nomeia o seu resultado. A
-  abertura das frentes ("Onze disciplinas em cinco frentes") ganhou teste contra o modelo de escopo.
+  informação, dinâmica e probabilidade" já eram oito, de mais áreas); cada cartão nomeia o seu resultado.
 
 ### Removido
 
@@ -249,7 +243,6 @@ próprio frontmatter.
   `--motion`), e não só a do sistema.
 - Sala de leitura: com a sala desligada no painel, ou com economia de dados sem pedido, o ensaio não reserva a
   faixa acima da folha (só empurraria o texto); a mesa continua.
-
 - Separadores "·" nas linhas de metadados (ensaio, cartões, listas de disciplinas, laboratório do pipeline): o
   ponto ficava antes do item seguinte e abria a linha quando ela quebrava, lido como marcador de lista; agora
   fica preso ao item anterior por um espaço não separável, e a quebra vem depois dele
@@ -257,9 +250,6 @@ próprio frontmatter.
   numa linha.
 - Laboratórios: o campo de texto pede o teclado numérico só quando o alfabeto é de dígitos; o histórico de eventos
   de "Flags e estados" e as etapas de "O pipeline" são letras, que o teclado numérico do celular não digita.
-- Mapa do argumento aberto (`ArgumentMap.astro`, `ft-argument-map.ts`): removido o elemento `<title>` redundante
-  dentro dos nós SVG cujo `aria-label` já nomeia o tipo e a seção, evitando concatenação duplicada do texto
-  visível na auditoria do critério 2.5.3 da WCAG 2.2 (`label-content-name-mismatch`).
 - Contraste dos blocos de código (WCAG 2.2, critério 1.4.3): os temas `github-light` e `github-dark` do Shiki
   desenhavam variáveis a 3,49:1 e comentários a 3,05:1. Os blocos passam ao tema tipográfico do site (em
   "Alterado"), com as duas tintas a 7:1 ou mais nos quatro esquemas; o teste de guarda
