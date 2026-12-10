@@ -29,6 +29,17 @@ describe('bands', () => {
     },
   );
 
+  it('ends inside the viewport exactly where (vh − h) + h rounds above vh', () => {
+    // fast-check's counterexample (seed 787098716): the band is a fifth of the viewport, so vh − h is inexact
+    // (Sterbenz needs h ≥ vh / 2), and the top it gave put the band's end one ulp past the viewport's bottom.
+    const [y, lh, vh] = [3599.9999999541733, 399.9999999999999, 3999.999999954173];
+    expect(vh - 2 * lh + 2 * lh, 'the rounding this guards').toBeGreaterThan(vh);
+    const band = bandAround(y, lh, vh);
+    expect(band.top + band.height).toBeLessThanOrEqual(vh);
+    expect(band.height).toBe(2 * lh);
+    expect(vh - (band.top + band.height), 'moved by an ulp, not more').toBeLessThan(1e-9);
+  });
+
   test.prop([fc.double({ min: 200, max: 800, noNaN: true }), fc.double({ min: 12, max: 40, noNaN: true })])(
     'bandAround centres two lines on the pointer when there is room',
     (y, lh) => {

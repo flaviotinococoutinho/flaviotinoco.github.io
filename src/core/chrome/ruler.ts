@@ -22,11 +22,19 @@ export const MAX_LINE = 1000;
 
 const finite = (n: number, fallback: number): number => (Number.isFinite(n) ? n : fallback);
 
-/** A band of `height` px starting at `top`, moved (and if needed shrunk) to fit a viewport of `viewportHeight` px. */
+/**
+ * A band of `height` px starting at `top`, moved (and if needed shrunk) to fit a viewport of `viewportHeight` px.
+ *
+ * The band ends inside the viewport exactly, not just up to rounding: in floating point (vh − h) + h can exceed
+ * vh by one unit in the last place, since the subtraction is exact only when h ≥ vh / 2 (Sterbenz's lemma;
+ * Goldberg 1991, theorem 11). The top then moves up by the measured excess until the band fits. Each step
+ * removes at least one ulp of the top (fl(t + h) and vh are both ≥ t), so the loop ends, at the latest at 0.
+ */
 export const clampBand = (top: number, height: number, viewportHeight: number): RulerBand => {
   const vh = Math.max(0, finite(viewportHeight, 0));
   const h = Math.min(Math.max(MIN_BAND, finite(height, MIN_BAND)), Math.max(vh, 1));
-  const t = Math.min(Math.max(0, finite(top, 0)), Math.max(0, vh - h));
+  let t = Math.min(Math.max(0, finite(top, 0)), Math.max(0, vh - h));
+  while (t > 0 && t + h > vh) t = Math.max(0, t - (t + h - vh));
   return { top: t, height: h };
 };
 

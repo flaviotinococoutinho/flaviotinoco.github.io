@@ -204,6 +204,10 @@ próprio frontmatter.
 
 ### Corrigido
 
+- Régua de leitura: a faixa termina dentro da janela exatamente, e não só até o arredondamento. Em ponto
+  flutuante, (altura da janela − altura da faixa) + altura da faixa passa da janela por uma unidade na última
+  casa quando a faixa tem menos da metade da janela (lema de Sterbenz); `clampBand` sobe a faixa pela sobra
+  medida. O contraexemplo que o fast-check 4.11 achou virou teste.
 - Transição entre páginas: o Chromium a descartava em parte das navegações ("ViewTransition opt-in disabled";
   16 de 74 do índice a um ensaio, depois de uma pausa do ponteiro sobre o link). Ele lia a adesão
   `@view-transition` quando o `<body>` era inserido, antes de a folha de estilos chegar. A adesão passa a um
