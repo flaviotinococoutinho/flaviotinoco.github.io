@@ -2,11 +2,13 @@
 /**
  * One work (essay or lab) in a list: its title as a link, its form (typographic
  * glyph + label) and its stratum (simplex glyph + label — never colour alone),
- * and an optional one-line reason below. Stateless; used by RelatedWorks and
- * Backlinks.
+ * and an optional one-line reason below. Stateless; used by RelatedWorks,
+ * Backlinks and the end of an essay. With `morph`, the title morphs into the
+ * work's heading when it is followed (ADR 0015).
  */
 import type { Locale } from '../../core/domain/locale.ts';
 import { FORM_GLYPH } from '../../core/domain/facets.ts';
+import { morphAttributes, morphNameOfWork } from '../../core/chrome/transition.ts';
 import common from '../../core/i18n/catalogs/common.ts';
 import { translator } from '../../core/i18n/messages.ts';
 import type { Work } from '../../core/ontology/index.ts';
@@ -18,13 +20,15 @@ export interface Props {
   /** Block class prefix of the list that hosts the item (BEM). */
   readonly block: 'related-works' | 'backlinks';
   readonly reason?: string | undefined;
+  /** Offer the title to the morph (only where the work appears once on the page). */
+  readonly morph?: boolean;
 }
-const { work, locale, block, reason } = Astro.props;
+const { work, locale, block, reason, morph = false } = Astro.props;
 const c = translator(common, locale);
 ---
 
 <li class={`${block}__item`}>
-  <a class={`${block}__title`} href={work.href}>
+  <a class={`${block}__title`} href={work.href} {...(morph ? morphAttributes(morphNameOfWork(work.key), 'title') : {})}>
     {work.title}
   </a>
   <p class={`${block}__meta ui`}>

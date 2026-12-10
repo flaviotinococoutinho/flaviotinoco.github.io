@@ -119,7 +119,7 @@ describe('budget evaluation', () => {
   });
 
   it('caps every module of the bundle and lets only the scene weigh more', () => {
-    const island = '_astro/ft-lab-kit.B1Rd8u2u.js';
+    const island = '_astro/lab-kit.B1Rd8u2u.js';
     const scene = '_astro/reading-room.iDcRdLaw.js';
     expect(isSceneModule(scene)).toBe(true);
     // The element that decides whether to load the scene is an island like any other.

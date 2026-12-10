@@ -8,8 +8,8 @@
 //! ```
 //!
 //! * `arena_alloc` bumps `top`; `arena_reset` rewinds `top` to `floor`.
-//! * A kernel may [`pin`] its state (e.g. the flow field) so that `arena_reset`
-//!   keeps it; [`reset_all`] releases everything.
+//! * A kernel may [`pin`] state that must outlive `arena_reset` (no kernel does at
+//!   present); [`reset_all`] releases everything.
 //! * [`Temp`] provides scoped scratch space above `top` for kernels that need it;
 //!   it is released when the guard is dropped, before the call returns.
 //!
@@ -214,7 +214,7 @@ pub fn reset() {
     with(Bump::reset);
 }
 
-/// Frees everything, including persistent blocks (used by `flow_init`).
+/// Frees everything, including persistent blocks.
 pub fn reset_all() {
     with(Bump::reset_all);
 }

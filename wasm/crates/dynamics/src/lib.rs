@@ -1,22 +1,19 @@
-//! `dynamics.wasm` — dynamical systems, probability and generative kernels (ABI v1).
+//! `dynamics.wasm` — dynamical systems, probability and noise kernels (ABI v1).
 //!
 //! Every export is a thin wrapper that validates pointers and parameters (see
 //! [`kernel_core::mem`]) and calls a plain function from [`logistic`], [`lorenz`],
-//! [`clt`], [`noise`] or [`flow`]. The flow field keeps its particle state in a
-//! persistent (pinned) arena block that `arena_reset` does not free.
+//! [`clt`] or [`noise`]. Every kernel is stateless between calls: its buffers live in
+//! the transient arena that `arena_reset` frees.
 #![cfg_attr(not(test), no_std)]
 
 pub mod clt;
-pub mod flow;
 pub mod logistic;
 pub mod lorenz;
 pub mod noise;
 pub mod pcg;
 
-use core::cell::UnsafeCell;
-
 use kernel_core::mem::output;
-use kernel_core::{Error, KResult, arena, finite, status};
+use kernel_core::{Error, KResult, finite, status};
 
 kernel_core::export_abi!();
 
@@ -190,128 +187,6 @@ pub extern "C" fn clt_histogram(
 #[unsafe(no_mangle)]
 pub extern "C" fn noise3(x: f64, y: f64, z: f64, seed: u32) -> f64 {
     noise::noise3(x, y, z, seed)
-}
-
-/// Persistent flow-field state (lives in a pinned arena block).
-struct FlowState {
-    field: flow::Field,
-    n: u32,
-    particles: u32,
-    segments: u32,
-}
-
-struct FlowCell(UnsafeCell<Option<FlowState>>);
-
-// SAFETY: the kernels are single-threaded (wasm32 without threads or shared memory).
-unsafe impl Sync for FlowCell {}
-
-static FLOW: FlowCell = FlowCell(UnsafeCell::new(None));
-
-fn with_flow<R>(f: impl FnOnce(&mut Option<FlowState>) -> R) -> R {
-    // SAFETY: single-threaded and non-reentrant; the reference does not escape `f`.
-    f(unsafe { &mut *FLOW.0.get() })
-}
-
-/// Mutable views of the pinned particle and segment buffers.
-///
-/// # Safety
-///
-/// `s` must describe live pinned buffers (guaranteed while it is stored in `FLOW`, since
-/// only `flow_init` releases pinned memory), and no other view of them may be alive.
-unsafe fn flow_buffers<'a>(s: &FlowState) -> (&'a mut [f32], &'a mut [f32]) {
-    let n = s.n as usize;
-    // SAFETY: both blocks were allocated by `flow_init` with exactly these lengths, are
-    // disjoint, aligned for f32, pinned (unreachable through caller pointers, which must
-    // lie in the transient arena) and not otherwise borrowed.
-    unsafe {
-        (
-            core::slice::from_raw_parts_mut(
-                arena::ptr(s.particles).cast::<f32>(),
-                n * flow::PARTICLE_STRIDE,
-            ),
-            core::slice::from_raw_parts_mut(
-                arena::ptr(s.segments).cast::<f32>(),
-                n * flow::SEGMENT_STRIDE,
-            ),
-        )
-    }
-}
-
-/// Creates the curl-noise flow field (Bridson et al. 2007) with `n` particles over
-/// `[0, width) × [0, height)`. **Releases every arena allocation** (and any previous
-/// field), then keeps the particle and segment buffers in a pinned block that
-/// `arena_reset` preserves. Status: `-1` unless `1 ≤ n ≤ 65536`; `-4` unless `width`
-/// and `height` are finite and positive; `-3` if memory cannot grow.
-#[unsafe(no_mangle)]
-pub extern "C" fn flow_init(n: u32, seed: u32, width: f64, height: f64) -> i32 {
-    status((|| {
-        if n == 0 || n > flow::MAX_PARTICLES {
-            return Err(Error::InvalidLength);
-        }
-        let (width, height) = (finite(width)?, finite(height)?);
-        if width <= 0.0 || height <= 0.0 {
-            return Err(Error::InvalidParameter);
-        }
-        with_flow(|f| *f = None);
-        arena::reset_all();
-        let count = n as usize;
-        let allocated = arena::alloc_array::<f32>(count * flow::PARTICLE_STRIDE)
-            .and_then(|p| Ok((p, arena::alloc_array::<f32>(count * flow::SEGMENT_STRIDE)?)));
-        let (particles, segments) = match allocated {
-            Ok(ptrs) => ptrs,
-            Err(e) => {
-                arena::reset_all();
-                return Err(e);
-            }
-        };
-        arena::pin();
-        let mut state = FlowState {
-            field: flow::Field::new(seed, width, height),
-            n,
-            particles,
-            segments,
-        };
-        // SAFETY: freshly allocated, pinned, disjoint buffers; nothing else views them.
-        let (p, s) = unsafe { flow_buffers(&state) };
-        state.field.init(p, s);
-        with_flow(|f| *f = Some(state));
-        Ok(())
-    })())
-}
-
-/// Advances the flow field by `dt` at noise time `t` (`ψ = noise3(x·scale, y·scale, t)`,
-/// velocity `speed·(∂ψ/∂Y, −∂ψ/∂X)` in pixels per time unit) and rewrites the segment
-/// buffer. Status: `-4` before `flow_init`, or unless every argument is finite with
-/// `dt ≥ 0` and `scale > 0`.
-#[unsafe(no_mangle)]
-pub extern "C" fn flow_step(t: f64, dt: f64, scale: f64, speed: f64) -> i32 {
-    status((|| {
-        let (t, dt, scale, speed) = (finite(t)?, finite(dt)?, finite(scale)?, finite(speed)?);
-        if dt < 0.0 || scale <= 0.0 {
-            return Err(Error::InvalidParameter);
-        }
-        with_flow(|f| {
-            let state = f.as_mut().ok_or(Error::InvalidParameter)?;
-            // SAFETY: `state` is stored in FLOW, so its pinned buffers are live; no other
-            // view of them exists during this call.
-            let (p, s) = unsafe { flow_buffers(state) };
-            state.field.step(p, s, t, dt, scale, speed);
-            Ok(())
-        })
-    })())
-}
-
-/// Byte offset of the `f32` segment buffer `[x0, y0, x1, y1, alpha] × flow_count()`
-/// written by the last `flow_init`/`flow_step` (`0` before `flow_init`).
-#[unsafe(no_mangle)]
-pub extern "C" fn flow_segments_ptr() -> u32 {
-    with_flow(|f| f.as_ref().map_or(0, |s| s.segments))
-}
-
-/// Number of particles (and segments) of the current flow field (`0` before `flow_init`).
-#[unsafe(no_mangle)]
-pub extern "C" fn flow_count() -> u32 {
-    with_flow(|f| f.as_ref().map_or(0, |s| s.n))
 }
 
 #[cfg(test)]

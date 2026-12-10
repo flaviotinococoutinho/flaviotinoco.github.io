@@ -7,7 +7,6 @@ import {
   bestMatchAverage,
   relatedWorks,
   relationReason,
-  sharedConcepts,
   shortTitleOf,
   type Work,
 } from '../../../src/core/ontology/works.ts';
@@ -88,7 +87,7 @@ describe('the reason two works are related', () => {
   });
 });
 
-describe('backlinks and shared concepts', () => {
+describe('backlinks and short titles', () => {
   const a = work('essay:a', ['entropy', 'channel', 'noise']);
   const b = work('lab:b', ['entropy', 'channel']);
   const c = work('lab:c', ['entropy']);
@@ -96,12 +95,6 @@ describe('backlinks and shared concepts', () => {
     const map = backlinks([a, b, c]);
     expect(map.get(cid('entropy'))?.map((w) => w.key)).toEqual(['essay:a', 'lab:b', 'lab:c']);
     expect(map.has(cid('model'))).toBe(false);
-  });
-  it('lists works sharing at least two concepts', () => {
-    expect(sharedConcepts(a, [a, b, c]).map((s) => [s.work.key, s.shared])).toEqual([
-      ['lab:b', ['channel', 'entropy']],
-    ]);
-    expect(sharedConcepts(a, [a, b, c], 1)).toHaveLength(2);
   });
   it('shortens titles at a colon or an em dash', () => {
     expect(shortTitleOf('To sample is to decide: the Nyquist–Shannon theorem')).toBe('To sample is to decide');

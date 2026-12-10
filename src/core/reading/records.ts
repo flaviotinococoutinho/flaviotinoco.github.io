@@ -64,6 +64,7 @@ export const PAGE_IDS: readonly string[] = [
   'essay-revisions',
   'essay-concepts',
   'essay-next',
+  'essay-related',
   'lab-title',
   'lab-abstract',
   'lab-status',

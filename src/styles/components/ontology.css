@@ -993,13 +993,6 @@
 .measure-table th[scope='row'] {
   font-weight: 400;
 }
-.source-keys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-n3) var(--space-0);
-  padding: 0;
-  list-style: none;
-}
 .source-key {
   font-family: var(--font-mono);
   font-style: normal;
@@ -1013,14 +1006,12 @@
 
 /* ───────────────────────── Related works and backlinks ───────────────────────── */
 
-.related-works,
-.backlinks {
+.related-works {
   margin-block: var(--space-2) var(--space-1);
   padding-block-start: var(--space-0);
   border-block-start: 1px solid var(--rule);
 }
-.related-works__note,
-.backlinks__note {
+.related-works__note {
   color: var(--ink-muted);
   font-size: var(--step-n1);
 }

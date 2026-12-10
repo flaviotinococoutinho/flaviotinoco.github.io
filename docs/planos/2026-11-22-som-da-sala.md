@@ -1,6 +1,6 @@
 # O som da sala: o que o myNoise ensina, e o que entrou — 22/11/2026
 
-- Status: executado na branch `flavio/vibrant-hamilton-wowk2z`; aguarda o autor ouvir
+- Status: executado e mesclado ([PR #59](https://github.com/flaviotinococoutinho/flaviotinoco.github.io/pull/59), 23/11/2026); a audição em fones pelo autor segue pendente (ADR 0014, revisão)
 - Autor: Flávio Tinoco (execução assistida por IA, Claude)
 - Relacionados: [ADR 0014](../adr/0014-sala-de-leitura.md), decisão 19;
   [plano de 22/11/2026 (hierarquia de leitura)](2026-11-22-hierarquia-de-leitura.md)

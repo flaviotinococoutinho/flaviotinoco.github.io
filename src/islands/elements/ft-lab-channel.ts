@@ -11,11 +11,11 @@ import { bscCapacity as pureCapacity, transmit } from '../../core/labs/channel.t
 import { fixed, percent, upTo } from '../../core/labs/format.ts';
 import { polylinePath } from '../../core/labs/path.ts';
 import { linearScale } from '../../core/labs/scale.ts';
-import { channelSummary } from '../../core/labs/summary.ts';
+import { channelSummary } from '../../core/labs/summary/channel.ts';
 import { ticksWithin } from '../../core/labs/ticks.ts';
 import type { ParamSpec, Widget } from '../../core/labs/widgets.ts';
 import { loadInformation, type InformationKernel } from '../../adapters/wasm/information.ts';
-import { drawAxes, html, LabElement, legend, markerPath, plot, svg, ticks, type ControlOptions } from './ft-lab-kit.ts';
+import { drawAxes, html, LabElement, legend, markerPath, plot, svg, ticks, type ControlOptions } from '../lab-kit.ts';
 
 const W = 640;
 const H = 300;

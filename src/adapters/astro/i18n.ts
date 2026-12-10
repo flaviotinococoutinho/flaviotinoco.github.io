@@ -14,13 +14,6 @@ export const href = (route: Route, locale: Locale): string => `${BASE}${encodeRo
 /** Base-aware URL for a static asset or file in /public (path without leading slash). */
 export const asset = (path: string): string => `${BASE}${path.replace(/^\//, '')}`;
 
-/** Decodes the [lang] route parameter; unknown values are a build error, never a silent default. */
-export const localeFromParam = (lang: string | undefined): Locale => {
-  const r = localeCodec.decode(lang ?? '');
-  if (!r.ok) throw new Error(r.error);
-  return r.value;
-};
-
 /** getStaticPaths entries for one page per locale. */
 export const localeStaticPaths = (): { params: { lang: LocaleSegment }; props: { locale: Locale } }[] =>
   LOCALES.map((locale) => ({ params: { lang: localeCodec.encode(locale) }, props: { locale } }));

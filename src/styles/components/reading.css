@@ -926,9 +926,154 @@ ft-scrolly:defined .scrolly__step[data-active] {
   padding: 0;
   list-style: none;
 }
-.bridge-next__list {
+/*
+ * What the essay leads to (Continuation, ReadingPath; ADR 0015). One next reading stands out, marked by a
+ * ribbon in the colour of its stratum beside its glyph and label; the closest works follow as a short list;
+ * the path closes the block with the essay's position on the bridge and its two neighbours.
+ */
+.continuation {
   display: grid;
   gap: var(--space-1);
+}
+.continuation__next {
+  display: grid;
+  gap: var(--space-n2);
+  padding-block: var(--space-n1);
+  padding-inline-start: var(--space-0);
+  border-inline-start: 3px solid var(--stratum, var(--rule-strong));
+}
+.continuation__eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-n3);
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--step-n1);
+}
+.continuation__title {
+  margin: 0;
+  font-size: var(--step-2);
+  line-height: var(--leading-heading);
+  text-wrap: balance;
+}
+.continuation__title a {
+  color: var(--ink);
+  text-decoration-color: var(--rule-strong);
+}
+.continuation__title a:hover {
+  text-decoration-color: currentColor;
+}
+.continuation__description {
+  max-inline-size: var(--measure);
+  margin: 0;
+  font-family: var(--font-text);
+  line-height: var(--leading-body);
+}
+.continuation__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-n3) var(--space-0);
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--step-n1);
+  font-variant-numeric: lining-nums;
+}
+.continuation__reason,
+.continuation__end {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--step-n1);
+}
+.continuation__all {
+  margin: 0;
+  font-size: var(--step-n1);
+}
+.continuation__related-title {
+  margin: 0;
+  font-size: var(--step-0);
+}
+.continuation__related .related-works__list {
+  margin: 0;
+}
+
+.reading-path {
+  display: grid;
+  gap: var(--space-n1);
+  padding-block: var(--space-0) 0;
+  border-block-start: 1px solid var(--rule);
+}
+.reading-path__position {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-n2) var(--space-0);
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--step-n1);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+/* The path drawn as segments (decorative; the sentence beside it carries the position). */
+.reading-path__track {
+  display: inline-flex;
+  max-inline-size: 100%;
+  gap: var(--space-n4);
+}
+/* Steps shrink, never wrap: a long path still fits a phone on one line. */
+.reading-path__step {
+  flex: 0 1 var(--space-0);
+  min-inline-size: var(--space-n4);
+  border-block-start: 2px solid var(--rule);
+}
+.reading-path__step[data-step='read'] {
+  border-color: var(--ink-subtle);
+}
+.reading-path__step[data-step='here'] {
+  border-color: var(--stratum, var(--link));
+  border-block-start-width: 4px;
+}
+.reading-path__links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-0);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reading-path__next {
+  grid-column: -2 / -1;
+  text-align: end;
+}
+.reading-path__link {
+  display: grid;
+  gap: var(--space-n4);
+  padding-block: var(--space-n2);
+  text-decoration-line: none;
+}
+.reading-path__direction {
+  color: var(--ink-muted);
+  font-size: var(--step-n1);
+}
+.reading-path__previous .reading-path__direction::before {
+  content: '← ';
+  content: '← ' / '';
+}
+.reading-path__next .reading-path__direction::after {
+  content: ' →';
+  content: ' →' / '';
+}
+.reading-path__title {
+  display: block;
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  font-weight: 600;
+  line-height: var(--leading-heading);
+  text-decoration-line: underline;
+  text-decoration-color: var(--rule-strong);
+}
+.reading-path__link:hover .reading-path__title {
+  text-decoration-color: currentColor;
 }
 
 /* ───────────────────── 10. Reading progress ─────────────────────
@@ -1108,13 +1253,6 @@ ft-reading-progress[data-mode='js'] {
 }
 .essay-card__title a:hover {
   text-decoration-line: underline;
-}
-.essay-card__form {
-  margin-inline-end: var(--space-n2);
-  font-family: var(--font-ui);
-  font-size: var(--step-n1);
-  font-variant-caps: all-small-caps;
-  color: var(--ink-muted);
 }
 .essay-card__description {
   margin: var(--space-n3) 0 0;

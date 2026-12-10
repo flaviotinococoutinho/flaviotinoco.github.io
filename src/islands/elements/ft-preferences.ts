@@ -26,9 +26,9 @@
  * arrive through the `storage` event and are applied and mirrored here.
  *
  * Other code can react through the `ft:prefs-change` event dispatched on
- * document (detail: the Preferences object). The always-loaded islands
- * (<ft-palette-trigger>, <ft-depth-scene>) observe the data-* attributes on
- * <html> instead, so they never download the preference model. Reading,
+ * document (detail: the Preferences object). Islands that only need one
+ * flag (<ft-palette-trigger>, <ft-bridge-plate>) observe the data-* attributes
+ * on <html> instead, so they never download the preference model. Reading,
  * writing and applying live in src/islands/preferences-store.ts, which reads
  * storage before every change; a change made by another control on the page
  * is mirrored here through the event.

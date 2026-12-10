@@ -14,9 +14,7 @@
  * (X, Y_k) is carried through the pipeline as a table, not sampled.
  */
 import { absurd } from '../algebra/match.ts';
-
-export const FIELDS = ['shop', 'period', 'payment', 'amount'] as const;
-export type Field = (typeof FIELDS)[number];
+import { FIELDS, MAX_STAGES, STAGES, STAGE_CODE, type Field, type Stage } from './vocabulary/pipeline.ts';
 
 /** The values of each field; `daytime` and `nighttime` exist only after a coarsening stage. */
 export const VALUES = {
@@ -29,22 +27,6 @@ export const VALUES = {
 /** How many values each field has at the source (the coarse periods are not source values). */
 export const SOURCE_SIZE: Readonly<Record<Field, number>> = { shop: 4, period: 4, payment: 3, amount: 3 };
 
-export const STAGES = ['dropPayment', 'dropPeriod', 'dropAmount', 'dropShop', 'coarsen', 'typo', 'reformat'] as const;
-export type Stage = (typeof STAGES)[number];
-
-/** One letter per stage: the lab's state, permalink and scrolly steps are words over this alphabet. */
-export const STAGE_CODE: Readonly<Record<Stage, string>> = {
-  dropPayment: 'p',
-  dropPeriod: 't',
-  dropAmount: 'v',
-  dropShop: 's',
-  coarsen: 'd',
-  typo: 'e',
-  reformat: 'f',
-};
-export const STAGE_ALPHABET = STAGES.map((s) => STAGE_CODE[s]).join('');
-/** Longest pipeline the lab keeps. */
-export const MAX_STAGES = 6;
 /** Probability that the typing-error stage records another shop (uniformly one of the other three). */
 export const TYPO_RATE = 0.1;
 
@@ -55,9 +37,6 @@ export const stagesOf = (code: string): readonly Stage[] =>
   });
 
 export const codeOfStages = (stages: readonly Stage[]): string => stages.map((s) => STAGE_CODE[s]).join('');
-
-/** The default pipeline of the essay's table: extraction drops the payment; the sum per shop drops the rest. */
-export const ESSAY_PIPELINE = 'ptv';
 
 /** A record as it travels: one value index per field, or null where a stage dropped the field. */
 export type SaleRecord = readonly [

@@ -17,7 +17,8 @@
  *   control   turning the preference off removes the layer and returns the page to what it was;
  *   rest      a reader who does not move gets a room that slows, then holds still, and wakes when they do;
  *   the hand  in a gutter, the book under the pointer is named and a click opens its work; over the sheet,
- *             nothing of the room answers;
+ *             nothing of the room answers; the book named stays the one a click opens while the room moves
+ *             under the resting hand (the eye following it, the room stilled);
  *   the desk  without the scene, every essay is a sheet on a desk, with the band of desk above it.
  *
  * The test browser draws WebGL on the CPU (SwiftShader), which the automatic mode refuses on purpose, so
@@ -27,7 +28,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { PREFS_STORAGE_KEY } from '../../src/core/chrome/preferences.ts';
-import { ROOM_MIN_GUTTER_PX } from '../../src/core/chrome/room.ts';
+import { EYE_TAU, ROOM_MIN_GUTTER_PX } from '../../src/core/chrome/room.ts';
 import { AXE_TAGS } from './support/contract.ts';
 import { expect, settle, test } from './support/fixtures.ts';
 import { loadSitePages } from './support/site.ts';
@@ -295,12 +296,8 @@ test.describe('reading room on a phone: the band above the sheet', () => {
     expect(await textAbove(page, sheet.top), 'text in the band').toEqual([]);
   });
 
-  test('a tap names the book, a second tap opens it', async ({ page, guard }) => {
+  test('a tap names the book, a second tap opens it', async ({ page }) => {
     test.setTimeout(90_000);
-    // Chromium reports an aborted cross-document view transition on part of the navigations away from an
-    // essay, with a mouse as with a finger and with the room off: it reproduces on main (essay → home, 5 of
-    // 8 clicks), so it is not the room's. Allowed here only, until the transition itself is fixed.
-    guard.allow(/Transition was aborted because of invalid state\. ViewTransition opt-in disabled/);
     await withPreference(page, 'on');
     await page.goto(essay);
     await expect(page.locator('html')).toHaveAttribute('data-scene', 'live', { timeout: 20_000 });
@@ -449,11 +446,8 @@ test.describe('reading room: rest and the hand', () => {
 
   test('in a gutter the book under the pointer is named and opens its work; over the sheet nothing answers', async ({
     page,
-    guard,
   }) => {
     test.setTimeout(90_000);
-    // The same aborted view transition as in the phone test (it reproduces on main, without the room).
-    guard.allow(/Transition was aborted because of invalid state\. ViewTransition opt-in disabled/);
     await withPreference(page, 'on');
     await page.goto(essay);
     await expect(page.locator('html')).toHaveAttribute('data-scene', 'live', { timeout: 20_000 });
@@ -491,6 +485,57 @@ test.describe('reading room: rest and the hand', () => {
       const opened = labels.find((l) => l.title === named);
       await page.mouse.click(found.x, found.y);
       await page.waitForURL((url) => url.pathname === opened?.href);
+    }
+  });
+
+  test('the book named stays the one a click opens while the room moves under the resting hand', async ({ page }) => {
+    test.setTimeout(90_000);
+    // Still first (reduced motion: the eye does not move), so a book can be named at its very top edge; then
+    // live, where the eye rises with the resting hand and the shelf slides down from under the pointer. A click
+    // that tested the hit again missed here, with the label gone (the room as an exhausted governor leaves it).
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await withPreference(page, 'on');
+    await page.goto(essay);
+    await expect(page.locator('html')).toHaveAttribute('data-scene', 'still', { timeout: 20_000 });
+    await settle(page);
+    const labels = (await page.evaluate(async () => {
+      const url = document.querySelector('ft-reading-room')?.getAttribute('labels') ?? '';
+      return (await (await fetch(url)).json()) as unknown;
+    })) as readonly { readonly title: string; readonly href: string }[];
+    const sheetLeft = (await paper(page)).left;
+    const named = page.locator('html[data-room-point]');
+    const nameAt = async (x: number, y: number): Promise<boolean> => {
+      await page.mouse.move(x, y);
+      return (await named.count()) > 0;
+    };
+    // Down each column in steps of 8 px; where a book begins, up one pixel at a time to its top edge.
+    let edge: { readonly x: number; readonly y: number } | null = null;
+    for (let x = 20; x < sheetLeft - 24 && edge === null; x += 16) {
+      let above = true;
+      for (let y = 120; y < WIDE.height - 120 && edge === null; y += 8) {
+        const here = await nameAt(x, y);
+        if (here && !above) {
+          let top = y;
+          while (top > y - 7 && (await nameAt(x, top - 1))) top -= 1;
+          if (await nameAt(x, top)) edge = { x, y: top };
+        }
+        above = here;
+      }
+    }
+    expect(edge, 'a book begins somewhere in the gutter').not.toBeNull();
+    const label = page.locator('.room__label');
+    const title = (await label.textContent()) ?? '';
+    const work = labels.find((l) => l.title === title);
+    expect(work, `the label names a work of the shelf (“${title}”)`).toBeDefined();
+
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(page.locator('html')).toHaveAttribute('data-scene', 'live');
+    // Five time constants of the eye: it has all but arrived where the resting hand sends it.
+    await page.waitForTimeout(5 * EYE_TAU * 1000);
+    await expect(label, 'the resting hand keeps its book named').toHaveText(title);
+    if (edge !== null && work !== undefined) {
+      await page.mouse.click(edge.x, edge.y);
+      await page.waitForURL((url) => url.pathname === work.href);
     }
   });
 });

@@ -1,0 +1,87 @@
+---
+/**
+ * The essay's place on the reading path (src/core/reading/continuation.ts): "Essay 3 of 8 on the bridge", a
+ * track of the path drawn as segments (decorative: the sentence says it), and the previous and next essays as
+ * links with rel=prev and rel=next. The first essay offers the essays index instead of a previous one; the
+ * last offers the first, to start the bridge again. A visible position toward a goal raises the will to go on
+ * (the goal-gradient effect: Hull, 1932; Kivetz, Urminsky & Zheng, 2006). Renders nothing on a path of one.
+ *
+ * A morph name must be unique on the page (a duplicate cancels the transition), so a neighbour whose title
+ * already morphs elsewhere (`morphed`, the continuation) is not offered again. Stateless.
+ */
+import type { Locale } from '../../core/domain/locale.ts';
+import { morphAttributes, morphNameOfWork } from '../../core/chrome/transition.ts';
+import reading from '../../core/i18n/catalogs/reading.ts';
+import { formatNumber } from '../../core/i18n/messages.ts';
+import type { Work } from '../../core/ontology/index.ts';
+import type { PathPlace } from '../../core/reading/continuation.ts';
+import { href, useTranslations } from '../../adapters/astro/i18n.ts';
+
+export interface Props {
+  readonly locale: Locale;
+  readonly place: PathPlace<Work>;
+  /** The first essay of the path. */
+  readonly first: Work;
+  /** Keys of the works whose titles already morph elsewhere on the page. */
+  readonly morphed: ReadonlySet<string>;
+}
+const { locale, place, first, morphed } = Astro.props;
+const t = useTranslations(reading, locale);
+const morphOf = (w: Work) => morphAttributes(morphed.has(w.key) ? null : morphNameOfWork(w.key), 'title');
+const steps = Array.from({ length: place.total }, (_, i) =>
+  i + 1 < place.position ? 'read' : i + 1 === place.position ? 'here' : 'ahead',
+);
+const restart = place.next === null && first.key !== place.previous?.key ? first : null;
+---
+
+{place.total > 1 && (
+  <nav class="reading-path" aria-label={t('path.label')}>
+    <p class="reading-path__position ui">
+      <span class="reading-path__track" aria-hidden="true">
+        {steps.map((s) => (
+          <span class="reading-path__step" data-step={s} />
+        ))}
+      </span>
+      <span>
+        {t('path.position', { n: formatNumber(locale, place.position), total: formatNumber(locale, place.total) })}
+      </span>
+    </p>
+    <ul class="reading-path__links" role="list">
+      <li class="reading-path__previous">
+        {place.previous !== null ? (
+          <a class="reading-path__link" href={place.previous.href} rel="prev">
+            <span class="reading-path__direction ui">{t('path.previous')}</span>
+            <span class="reading-path__title" {...morphOf(place.previous)}>
+              {place.previous.title}
+            </span>
+          </a>
+        ) : (
+          <a class="reading-path__link" href={href({ kind: 'essays' }, locale)}>
+            <span class="reading-path__direction ui">{t('path.index')}</span>
+          </a>
+        )}
+      </li>
+      {place.next !== null ? (
+        <li class="reading-path__next">
+          <a class="reading-path__link" href={place.next.href} rel="next">
+            <span class="reading-path__direction ui">{t('path.next')}</span>
+            <span class="reading-path__title" {...morphOf(place.next)}>
+              {place.next.title}
+            </span>
+          </a>
+        </li>
+      ) : (
+        restart !== null && (
+          <li class="reading-path__next">
+            <a class="reading-path__link" href={restart.href}>
+              <span class="reading-path__direction ui">{t('path.restart')}</span>
+              <span class="reading-path__title" {...morphOf(restart)}>
+                {restart.title}
+              </span>
+            </a>
+          </li>
+        )
+      )}
+    </ul>
+  </nav>
+)}

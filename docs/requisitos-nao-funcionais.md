@@ -5,7 +5,7 @@
 > que o comprova (comando e job do CI) e a evidência mais recente. "Verificado" significa que o comando passou no
 > código versionado na data indicada; nada aqui vale por declaração.
 >
-> Decisões: ADRs 0001–0013. Arquitetura: [arquitetura.md](arquitetura.md). Última medição: 21/10/2026.
+> Decisões: ADRs 0001–0015. Arquitetura: [arquitetura.md](arquitetura.md). Última medição: 10/12/2026.
 
 ## 0. Método
 
@@ -15,7 +15,7 @@ Os requisitos seguem quatro regras, derivadas da teoria que o site expõe:
   capacidade; o conteúdo é o que se quer transmitir; a moldura é redundância. O projeto decide, como um código
   de fonte, o que vai em cada página e o que fica para depois (revelação progressiva, ilhas sob demanda, JSON
   por idioma).
-- **Custo fixo × N e custo marginal.** Todo byte da moldura é pago em cada página (140 hoje); todo conceito novo
+- **Custo fixo × N e custo marginal.** Todo byte da moldura é pago em cada página (322 hoje); todo conceito novo
   custa ≈ 1,4 KiB na visão geral da ontologia. Otimizar a moldura paga N vezes; o custo marginal define o
   horizonte de cada página (ADR 0009).
 - **Restrições como gramática, não como revisão.** O que pode ser decidido por uma máquina é decidido por ela:
@@ -39,23 +39,31 @@ Os requisitos seguem quatro regras, derivadas da teoria que o site expõe:
 | Comportamento sob demanda     | um `<script>` global (`registry.ts`); cada `ft-*` é importado ao aproximar-se da viewport                   | 0 frameworks no cliente | lint de camadas; `check:budgets` (JS inicial) |
 | Busca sem servidor            | índice estático Pagefind, carregado só quando a paleta abre                                                 | —                       | `pnpm search:index`; e2e da paleta            |
 
-Medições de 21/10/2026 (`dist/` da branch `fix/html-budgets`): a página mais pesada é
-`pt/ensaios/amostrar-e-decidir`, 145,2 KiB de HTML (62 fórmulas com MathML); a visão geral da ontologia,
-95,0 KiB; CSS bloqueante máximo 20,7 KiB (com o KaTeX); JavaScript inicial 2,5 KiB em toda página; núcleos
-16,0 + 10,2 + 10,2 KiB. Custo marginal da ontologia: ≈ 1,1 KiB por conceito no mapa e ≈ 0,27 KiB na árvore.
+Medições de 10/12/2026 (`pnpm build` e `pnpm check:budgets`):
 
-Medições de 16/11/2026: a cena da sala de leitura pesa 137,2 KiB em gzip e o elemento que decide carregá-la,
-6,0 KiB (15/11: 135,3 e 3,9; a diferença é a interação com o ponteiro e o desenho por regiões); o maior módulo
-sob demanda fora ela é `ft-lab-kit`, com 12,7 KiB. O JavaScript inicial não mudou. A sala é automática por
-padrão: é baixada depois da primeira pintura, só em ensaios e só onde o aparelho dá conta (nunca com economia
-de dados, contraste aumentado ou renderizador por software); quem a desliga no painel não baixa nada dela.
+| Medida                               | Valor                                                 | Teto        |
+| ------------------------------------ | ----------------------------------------------------- | ----------- |
+| HTML da página mais pesada           | 148,2 KiB (`pt/ensaios/escolher-custa-bits`)          | 160 KiB     |
+| HTML da visão geral da ontologia     | 130,2 KiB                                             | 160 KiB     |
+| CSS bloqueante máximo (com o KaTeX)  | 24,4 KiB em gzip (visão geral da ontologia)           | 30 KiB      |
+| JavaScript inicial, em toda página   | 2,8 KiB em gzip                                       | 12 KiB      |
+| Núcleos WebAssembly                  | 16,0 + 10,2 + 7,5 KiB (signal, information, dynamics) | 48 KiB cada |
+| Cena da sala de leitura              | 139,6 KiB em gzip                                     | 140 KiB     |
+| Elemento que decide carregar a sala  | 4,7 KiB em gzip                                       | 16 KiB      |
+| Maior módulo sob demanda fora a cena | 15,1 KiB em gzip (`lab-kit`)                          | 16 KiB      |
+
+A cena está a 0,3 % do teto e `lab-kit` a 6 %: qualquer acréscimo neles pede, antes, uma redução
+equivalente. O custo marginal da ontologia foi estimado em 21/10/2026 em ≈ 1,1 KiB de HTML por conceito no
+mapa e ≈ 0,27 KiB na árvore. A sala é automática por padrão: é baixada depois da primeira pintura, só em
+ensaios e só onde o aparelho dá conta (nunca com economia de dados, contraste aumentado ou renderizador por
+software); quem a desliga no painel não baixa nada dela.
 
 ## 2. Acessibilidade
 
 | Requisito             | Formalismo / heurística                                                                                                                                                                       | Limiar                                                                                            | Verificação                                                        |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Conformidade          | WCAG 2.2 nível AA, com contraste de texto AAA                                                                                                                                                 | 0 violações axe (2.0/2.1 A+AA, 2.2 AA)                                                            | `pnpm test:e2e` nas 140 páginas, temas claro e escuro · job `e2e`  |
-| Contraste de texto    | WCAG 1.4.6 (razão de luminância) e APCA (Lc)                                                                                                                                                  | ≥ 7:1 principal, ≥ 4,5:1 sutil; APCA ≥ 75; ≤ 16:1 (sem preto puro)                                | `pnpm verify:palette` (158 verificações) · job `quality`           |
+| Conformidade          | WCAG 2.2 nível AA, com contraste de texto AAA                                                                                                                                                 | 0 violações axe (2.0/2.1 A+AA, 2.2 AA)                                                            | `pnpm test:e2e` nas 322 páginas, temas claro e escuro · job `e2e`  |
+| Contraste de texto    | WCAG 1.4.6 (razão de luminância) e APCA (Lc)                                                                                                                                                  | ≥ 7:1 principal, ≥ 4,5:1 sutil; APCA ≥ 75; ≤ 16:1 (sem preto puro)                                | `pnpm verify:palette` (190 verificações) · job `quality`           |
 | Não texto             | WCAG 1.4.11                                                                                                                                                                                   | ≥ 3:1 bordas e foco                                                                               | idem                                                               |
 | Blocos de código      | Realce tipográfico do site (`src/adapters/astro/code.ts`): só `--ink`, `--ink-muted`, `--paper-sunken` e negrito em palavras reservadas; WCAG 1.4.6                                           | ≥ 7:1 para as duas tintas sobre o papel rebaixado, nos quatro esquemas; nenhuma outra declaração  | `guardrails/code-contrast` (dez linguagens); axe · job `quality`   |
 | Cor nunca sozinha     | WCAG 1.4.1; estratos codificados por forma (k-simplexo), posição e rótulo                                                                                                                     | —                                                                                                 | revisão; e2e (rótulos presentes)                                   |
@@ -90,7 +98,7 @@ de dados, contraste aumentado ou renderizador por software); quem a desliga no p
 | ----------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | Mesma entrada, mesmo site           | `SOURCE_DATE_EPOCH` honrado; nenhum relógio ou aleatoriedade no núcleo; semente fixa do mapa (1948) | lint de pureza; `scene.test.ts`                               |
 | Testes de propriedade reproduzíveis | uma semente por execução, impressa e repassada (`FC_SEED`)                                          | `vitest.config.ts`; CI imprime a semente                      |
-| Toolchains fixas                    | Node ≥ 22.18 (24 no CI), pnpm 10.28.0, Rust 1.97.0, KaTeX 0.19.0 por `overrides`                    | `engine-strict`; `rust-toolchain.toml`; `pnpm-workspace.yaml` |
+| Toolchains fixas                    | Node ≥ 22.18 (24 no CI), pnpm 10.28.0, Rust 1.97.0, KaTeX 0.19.1 por `overrides`                    | `engine-strict`; `rust-toolchain.toml`; `pnpm-workspace.yaml` |
 | Núcleos determinísticos             | PCG32 com semente; nenhuma chamada ao sistema; validação de ponteiros                               | `tests/unit/wasm/` (fuzz e referências bit a bit)             |
 | Tokens gerados, nunca editados      | `tokens.json` → `tokens.css` por compilador puro                                                    | `pnpm check:tokens`; hook de edição                           |
 
@@ -143,7 +151,7 @@ de dados, contraste aumentado ou renderizador por software); quem a desliga no p
 | Cobertura medida         | matriz disciplina × estrato dobrada do acervo; a página de escopo mostra as lacunas                               | —              | `scope.test.ts` (homomorfismo de monoide); `pnpm check:links`    |
 | Mesmo escopo nas línguas | as duas línguas de uma obra declaram os mesmos domínios, na mesma ordem                                           | 0 divergências | `tests/unit/content/scope.test.ts`                               |
 
-Medição de 15/11/2026: 14 de 16 obras por língua declaram uma disciplina do núcleo (88 %); tecnologia da
+Medição de 10/12/2026: 14 de 16 obras por língua declaram uma disciplina do núcleo (88 %); tecnologia da
 informação não tem obra publicada.
 
 ## 10. O processo
@@ -155,5 +163,6 @@ informação não tem obra publicada.
 | Lançamento controlado                 | `SITE_INDEXING` desligado até o lançamento; `pnpm check:robots` confere todo HTML (ADR 0008)                             | job `Site`; job `Deploy`   |
 | Uma PR por assunto                    | Conventional Commits; template com "como verificar"; auto-merge só com as seis verificações                              | conjunto de regras `main`  |
 
-Tempos de referência (21/10/2026, máquina do autor): `pnpm check` ≈ 2 min; `pnpm build:site` ≈ 2 min;
-`pnpm test:e2e` 6,9 min (607 testes).
+Tempos de referência (CI de 10/12/2026, executores do GitHub): job `quality` (o `pnpm check`, com cobertura)
+1,9 min; `pnpm build:site` com o índice de busca, 14 s; `pnpm test:e2e` 17,7 min (2 765 testes, 2 workers); do
+push ao fim do e2e, 20 min.

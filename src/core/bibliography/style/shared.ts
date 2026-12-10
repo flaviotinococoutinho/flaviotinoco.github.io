@@ -7,7 +7,7 @@
  * lives here so each style states only what its norm says.
  */
 import { sliceMarked, type MarkedText, type Range } from '../bibtex/latex.ts';
-import type { Name, NameList, PersonName } from '../bibtex/names.ts';
+import type { NameList } from '../bibtex/names.ts';
 import type { Interval, Issued, Title } from '../model/reference.ts';
 import { inLang, italic, lastChar, text, title, toPlainText, type Inline } from '../render/inline.ts';
 
@@ -118,7 +118,6 @@ export const initials = (given: string): string =>
     )
     .join(' ');
 
-export const isPerson = (n: Name): n is PersonName => n.kind === 'person';
 export const hasNames = (list: NameList): boolean => list.names.length > 0;
 
 /** True when the work's language differs from the document's (compared on the primary subtag). */

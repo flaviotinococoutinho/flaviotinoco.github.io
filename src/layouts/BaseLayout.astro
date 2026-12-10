@@ -16,6 +16,7 @@ import common from '../core/i18n/catalogs/common.ts';
 import { asset, useTranslations } from '../adapters/astro/i18n.ts';
 import { CARD, cardPath } from '../core/chrome/card.ts';
 import { PREFS_INIT_HASH, PREFS_INIT_SCRIPT } from '../adapters/astro/prefs-init.ts';
+import { speculationScript, viewTransitionStyle } from '../adapters/astro/navigation.ts';
 
 export interface Props {
   readonly locale: Locale;
@@ -41,6 +42,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const image = new URL(asset(card ?? cardPath(locale, 'site', 'index')), Astro.site);
 if (Astro.csp === undefined) throw new Error('BaseLayout requires security.csp (astro.config.ts).');
 Astro.csp.insertScriptHash(PREFS_INIT_HASH);
+// The view-transition opt-in, inline: Chromium needs it when <body> starts, before the stylesheets (ADR 0015).
+const optIn = viewTransitionStyle();
+Astro.csp.insertStyleHash(optIn.hash);
+// Prerender a page of the site when the reader shows intent to open it (ADR 0015); data, not code.
+const speculation = speculationScript(import.meta.env.BASE_URL);
+Astro.csp.insertScriptHash(speculation.hash);
 ---
 
 <!doctype html>
@@ -48,6 +55,7 @@ Astro.csp.insertScriptHash(PREFS_INIT_HASH);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style is:inline set:html={optIn.text} />
     <script is:inline set:html={PREFS_INIT_SCRIPT} />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
@@ -80,6 +88,7 @@ Astro.csp.insertScriptHash(PREFS_INIT_HASH);
     <Font cssVariable="--font-text" preload={[{ subset: 'latin', style: 'normal' }]} />
     <Font cssVariable="--font-ui" />
     <Font cssVariable="--font-mono" />
+    <script type="speculationrules" is:inline set:html={speculation.text} />
     <slot name="head" />
   </head>
   <body>

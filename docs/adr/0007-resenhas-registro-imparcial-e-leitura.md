@@ -1,9 +1,10 @@
 # ADR 0007 — Resenhas: registro imparcial separado da leitura
 
-- Status: aceito; implementação em andamento (motor e conteúdo em integração)
+- Status: aceito; não implementado. O motor das resenhas começou na branch `ws/reviews` e parou em 19/10/2026; no
+  `main` há só o vocabulário do ADR 0006. O guia de autoria das resenhas (`docs/resenhas.md`) será escrito com o
+  motor.
 - Data: 2026-10-19
-- Relacionados: ADR 0006; `docs/resenhas.md` (a escrever pelo motor das resenhas); `src/core/domain/epistemic.ts`;
-  `src/core/domain/link-terms.ts`
+- Relacionados: ADR 0006; `src/core/domain/epistemic.ts`; `src/core/domain/link-terms.ts`
 
 ## Contexto
 

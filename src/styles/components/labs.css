@@ -2,7 +2,7 @@
  * Component styles: labs workstream (wrapped in the components cascade layer by global.css).
  *
  * The interactive laboratories (<ft-lab-*>, whose DOM is built by
- * src/islands/elements/ft-lab-kit.ts), their no-JS fallback, the lab page and
+ * src/islands/lab-kit.ts), their no-JS fallback, the lab page and
  * the labs index with its build-time previews.
  *
  * Rules of the design system: colours only from tokens (the stratum through the

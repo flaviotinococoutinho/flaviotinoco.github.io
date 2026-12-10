@@ -1,10 +1,9 @@
 /**
  * Typed wrapper for `dynamics.wasm`: the logistic map (orbits, Lyapunov exponent, bifurcation
- * diagram), the Lorenz system, a central-limit-theorem sampler, simplex noise and the curl-noise
- * flow field of the hero animation. Invalid arguments throw `RangeError`, kernel failures
- * {@link KernelError}.
+ * diagram), the Lorenz system, a central-limit-theorem sampler and simplex noise. Invalid arguments
+ * throw `RangeError`, kernel failures {@link KernelError}.
  */
-import { assertFinite, assertU32, check, type CoreExports, inArenaScope, withArena } from './runtime.ts';
+import { assertFinite, assertU32, check, type CoreExports, withArena } from './runtime.ts';
 
 /**
  * Raw exports of `dynamics.wasm` (ABI v1). Pointers are byte offsets into the live arena; fallible functions
@@ -57,14 +56,6 @@ export interface DynamicsExports extends CoreExports {
   ) => number;
   /** 3D simplex noise in `[−1, 1]` (Gustavson 2005); `NaN` for non-finite input. */
   readonly noise3: (x: number, y: number, z: number, seed: number) => number;
-  /** Creates the curl-noise particle field (Bridson et al. 2007); releases the whole arena. */
-  readonly flow_init: (n: number, seed: number, width: number, height: number) => number;
-  /** Advances the particles by `dt` at noise time `t` (Bridson et al. 2007). */
-  readonly flow_step: (t: number, dt: number, scale: number, speed: number) => number;
-  /** Byte offset of the `f32` segment buffer `[x0, y0, x1, y1, alpha] × flow_count()` (`0` before `flow_init`). */
-  readonly flow_segments_ptr: () => number;
-  /** Number of particles (`0` before `flow_init`). */
-  readonly flow_count: () => number;
 }
 
 /** Options of {@link DynamicsKernel.logisticBifurcation}. */
@@ -154,27 +145,6 @@ export interface DynamicsKernel {
   readonly cltHistogram: (options: CltOptions) => Uint32Array;
   /** 3D simplex noise (Perlin 2001; Gustavson 2005), deterministic per seed, in `[−1, 1]`. */
   readonly noise3: (x: number, y: number, z: number, seed?: number) => number;
-  /**
-   * Creates the curl-noise flow field (Bridson, Hourihan & Nordenstam 2007) with `n ≤ 65536` particles
-   * in `[0, width) × [0, height)` px, seeded deterministically. It releases every arena allocation (so it
-   * throws inside a `withArena` scope); the particle state then persists across `arena_reset` until the
-   * next `flowInit`. There is one field per module instance.
-   */
-  readonly flowInit: (n: number, seed: number, width: number, height: number) => void;
-  /**
-   * Advances the particles by `dt` time units along `v = speed·(∂ψ/∂Y, −∂ψ/∂X)` with
-   * `ψ = noise3(x·scale, y·scale, t)` (divergence-free; Bridson et al. 2007); `speed` in px per time unit.
-   */
-  readonly flowStep: (t: number, dt: number, scale: number, speed: number) => void;
-  /** Number of particles of the curl-noise field (Bridson et al. 2007); `0` before {@link DynamicsKernel.flowInit}. */
-  readonly flowCount: () => number;
-  /**
-   * Copies the last step's motion segments `[x0, y0, x1, y1, alpha] × count` (px; `alpha ∈ [0, 1]` fades in
-   * and out over each particle's lifetime) of the curl-noise field (Bridson et al. 2007) into `target`
-   * (allocated when absent or too short) and returns the filled prefix. Respawned particles emit a
-   * degenerate segment with `alpha = 0`.
-   */
-  readonly flowSegments: (target?: Float32Array) => Float32Array;
 }
 
 const TWO_32 = 0x1_0000_0000;
@@ -192,8 +162,6 @@ export function splitSeed(seed: number | bigint): readonly [number, number] {
 /** Wraps raw `dynamics.wasm` exports in the {@link DynamicsKernel} interface. Pure: performs no I/O. */
 export function createDynamicsKernel(exports: DynamicsExports): DynamicsKernel {
   const k = exports;
-
-  const flowCount = (): number => k.flow_count() >>> 0;
 
   return {
     exports: k,
@@ -263,29 +231,6 @@ export function createDynamicsKernel(exports: DynamicsExports): DynamicsKernel {
     noise3: (x, y, z, seed = 0) => {
       assertU32('seed', seed);
       return k.noise3(x, y, z, seed);
-    },
-
-    flowInit: (n, seed, width, height) => {
-      assertU32('n', n, 1);
-      assertU32('seed', seed);
-      if (inArenaScope(k)) throw new Error('flowInit releases the whole arena: call it outside withArena');
-      check('flow_init', k.flow_init(n, seed, width, height));
-    },
-
-    flowStep: (t, dt, scale, speed) => {
-      check('flow_step', k.flow_step(t, dt, scale, speed));
-    },
-
-    flowCount,
-
-    flowSegments: (target) => {
-      const length = flowCount() * 5;
-      const out = target !== undefined && target.length >= length ? target : new Float32Array(length);
-      if (length > 0) {
-        // A fresh view each time: memory may have grown since the last call.
-        out.set(new Float32Array(k.memory.buffer, k.flow_segments_ptr() >>> 0, length));
-      }
-      return out.length === length ? out : out.subarray(0, length);
     },
   };
 }

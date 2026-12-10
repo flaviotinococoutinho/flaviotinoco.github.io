@@ -9,9 +9,10 @@ deployed to GitHub Pages as a project site under `/flaviotinoco.github.io/`.
 - `src/core/**` — functional core: pure, deterministic, total TypeScript. Business rules live here only.
 - `src/adapters/unified/` — one remark/rehype stage per file; order and contracts in `pipeline.ts`.
 - `src/adapters/astro/`, `src/adapters/wasm/` — glue to Astro (i18n, content queries, fonts) and to the kernels.
-- `src/islands/` — `registry.ts` (the only global script) lazy-loads `elements/ft-*.ts` custom elements;
-  `scenes/` holds what an element imports on demand after deciding to use it (the three.js reading room and the
-  room's Web Audio sound, ADR 0014).
+- `src/islands/` — `registry.ts` (the only global script) lazy-loads `elements/ft-*.ts` custom elements, and
+  every file there is one; helper modules that are not elements (`lab-kit.ts`, the preference and sound stores)
+  sit at the root, outside that glob. `scenes/` holds what an element imports on demand after deciding to use it
+  (the three.js reading room and the room's Web Audio sound, ADR 0014).
 - `src/views/` compose pages; `src/components/` are stateless; `src/pages/` only dispatch routes and serve the
   per-locale endpoints (RSS, `palette.json`, `preferences.json`: chrome content fetched on demand, ADR 0009;
   `card/<kind>/<slug>.png`: the share cards, described by `src/core/chrome/card.ts`, rendered by satori + resvg).
@@ -33,6 +34,15 @@ deployed to GitHub Pages as a project site under `/flaviotinoco.github.io/`.
   `src/islands/scenes/reading-room.ts` and has its own budget. Its sound (decision 19) is off by default,
   computed in the browser (no audio files) and starts only at a trusted gesture of the reader on the page, never
   at load.
+- Navigation between works (ADR 0015): the end of an essay is one next reading on the bridge, up to three related
+  works and the reading path (`src/core/reading/continuation.ts`, pure). The cross-document view-transition opt-in
+  is an inline `<style>` in every head (BaseLayout, 404) allowed by its CSP hash, never in a stylesheet: Chromium
+  reads it when `<body>` is inserted, before the site's sheets arrive. A work's morph name
+  (`vt-<form>-<translationKey>`, `src/core/chrome/transition.ts`) goes by role: the heading of its page always
+  carries it, a title in a list only under the pointer or the focus (`motion.css`; not scroll-driven, Chromium
+  does not capture such names), unique per page. `BaseLayout` declares speculation rules (`moderate` prerendering
+  of the site's pages): a JSON `<script type="speculationrules">` allowed by its CSP hash, not executable code;
+  islands with side effects wait for `prerenderingchange` while `document.prerendering`.
 - Scope (ADR 0013): the `domains` facet is closed and two-tiered — eleven core disciplines and eleven
   foundations (`src/core/domain/facets.ts`, rules in `src/core/domain/scope.ts`). Every essay declares at least
   one core discipline (the content schema rejects it otherwise); both locales of a work declare the same

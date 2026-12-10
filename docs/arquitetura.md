@@ -9,18 +9,18 @@ Inspeção de 21/10/2026 sobre a `main`. Cada linha diz o que existe no código 
 comprova; "verificado" significa que o comando passou nessa data (CI: `.github/workflows/ci.yml`). As pesquisas
 de 11/10/2026 em `docs/research/` mantêm suas datas e limites originais.
 
-| Área                                        | Estado no código versionado                                                                                                                                                      | Comprovação                                                                                               |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Núcleo funcional (`src/core/`)              | `algebra`, `domain`, `i18n`, `design`, `latex`, `formulas`, `bibliography`, `lexicon`, `abnt`, `ontology`, `reading`, `fold`, `chrome`, `labs`, `web` — 150+ módulos puros       | `pnpm check:lint` (pureza, camadas); `pnpm test` com cobertura                                            |
-| Pipeline Markdown (`src/adapters/unified/`) | estágios `integrity`, `latex`, `citations`, `reading`, `concepts`, `embeds`, `abnt`, `meta`, na ordem de `pipeline.ts`                                                           | testes de cada estágio; `pnpm build:site` (estrito)                                                       |
-| Ilhas (`src/islands/elements/`)             | 28 elementos `ft-*` carregados sob demanda pelo `registry.ts`; `src/islands/scenes/` guarda a cena three.js da sala de leitura, importada só quando a sala é mostrada (ADR 0014) | e2e (`chrome`, `labs`, `keyboard`, `motion`)                                                              |
-| Conteúdo (contagem de 14/11/2026)           | 8 ensaios, 8 laboratórios, 4 estratos e 2 páginas por língua; 72 conceitos; 45 fórmulas com versão em palavras (ADR 0011); `bibliography/main.bib`; 5 léxicos                    | `pnpm check:i18n`; testes de `content`, `bibliography/seed`, `ontology`, `lexicon`, `guardrails/formulas` |
-| WebAssembly (`wasm/`, `src/adapters/wasm/`) | três núcleos `no_std` (`signal`, `information`, `dynamics`), ABI v1, sem importações                                                                                             | `pnpm check:wasm`; `pnpm test:wasm`; orçamento ≤ 48 KiB                                                   |
-| Vistas e rotas                              | `src/pages` só despacha; `src/views` compõe; codec de rotas bijetivo com as páginas da ontologia, do acervo de fórmulas e do escopo                                              | `routes.test.ts`; `pnpm check:links`                                                                      |
-| Verificações                                | tokens, paleta, tipos, lint, formatação, i18n, testes, wasm, links, orçamentos, `robots`, e2e (axe nos dois temas)                                                               | `pnpm check`; jobs `quality`, `wasm`, `build`, `e2e`                                                      |
-| Automação e decisões                        | `ci.yml`, `deploy.yml`, `codeql.yml`, `release.yml`; Dependabot; ADRs 0001–0014; `CLAUDE.md`                                                                                     | `tests/unit/guardrails/workflows.test.ts`                                                                 |
-| Publicação                                  | Pages com origem "GitHub Actions"; `main` protegida por conjunto de regras; `noindex` até o lançamento (ADR 0008)                                                                | job `Deploy`; `pnpm check:robots`                                                                         |
-| Pendente                                    | CLI `ft` (`cli/`, issue #20); complementos de leitura (#19); resenhas (#17, #18); camada de acidentes (#14)                                                                      | branches `ws/*`                                                                                           |
+| Área                                        | Estado no código versionado                                                                                                                                                                                                                                                                                                     | Comprovação                                                                                               |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Núcleo funcional (`src/core/`)              | `algebra`, `domain`, `i18n`, `design`, `latex`, `formulas`, `bibliography`, `lexicon`, `abnt`, `ontology`, `reading`, `fold`, `chrome`, `labs`, `web` — 180+ módulos puros                                                                                                                                                      | `pnpm check:lint` (pureza, camadas); `pnpm test` com cobertura                                            |
+| Pipeline Markdown (`src/adapters/unified/`) | estágios `integrity`, `latex`, `citations`, `reading`, `concepts`, `embeds`, `abnt`, `meta`, na ordem de `pipeline.ts`                                                                                                                                                                                                          | testes de cada estágio; `pnpm build:site` (estrito)                                                       |
+| Ilhas (`src/islands/elements/`)             | 25 elementos `ft-*` carregados sob demanda pelo `registry.ts`; os módulos de apoio que não são elementos (`lab-kit.ts`, `preferences-store.ts`, `sound-store.ts`) ficam na raiz de `src/islands/`; `src/islands/scenes/` guarda a cena three.js da sala de leitura e o motor do som, importados só quando são usados (ADR 0014) | e2e (`chrome`, `labs`, `keyboard`, `motion`)                                                              |
+| Conteúdo (contagem de 10/12/2026)           | 8 ensaios, 8 laboratórios, 4 estratos e 2 páginas por língua; 72 conceitos; 45 fórmulas com versão em palavras (ADR 0011); `bibliography/main.bib`; 5 léxicos                                                                                                                                                                   | `pnpm check:i18n`; testes de `content`, `bibliography/seed`, `ontology`, `lexicon`, `guardrails/formulas` |
+| WebAssembly (`wasm/`, `src/adapters/wasm/`) | três núcleos `no_std` (`signal`, `information`, `dynamics`), ABI v1, sem importações                                                                                                                                                                                                                                            | `pnpm check:wasm`; `pnpm test:wasm`; orçamento ≤ 48 KiB                                                   |
+| Vistas e rotas                              | `src/pages` só despacha; `src/views` compõe; codec de rotas bijetivo com as páginas da ontologia, do acervo de fórmulas e do escopo                                                                                                                                                                                             | `routes.test.ts`; `pnpm check:links`                                                                      |
+| Verificações                                | tokens, paleta, tipos, lint, formatação, i18n, testes, wasm, links, orçamentos, `robots`, e2e (axe nos dois temas)                                                                                                                                                                                                              | `pnpm check`; jobs `quality`, `wasm`, `build`, `e2e`                                                      |
+| Automação e decisões                        | `ci.yml`, `deploy.yml`, `codeql.yml`, `release.yml`; Dependabot; ADRs 0001–0015; `CLAUDE.md`                                                                                                                                                                                                                                    | `tests/unit/guardrails/workflows.test.ts`                                                                 |
+| Publicação                                  | Pages com origem "GitHub Actions"; `main` protegida por conjunto de regras; `noindex` até o lançamento (ADR 0008)                                                                                                                                                                                                               | job `Deploy`; `pnpm check:robots`                                                                         |
+| Pendente                                    | CLI `ft` (`cli/`, issue #20); complementos de leitura (#19); resenhas (#17, #18); camada de acidentes (#14)                                                                                                                                                                                                                     | branches `ws/*`                                                                                           |
 
 Os requisitos abaixo definem a arquitetura pretendida e os contratos entre as partes. Um requisito não comprova
 que um recurso funciona: a tabela acima, os ADRs e o CI comprovam.
@@ -72,23 +72,25 @@ src/
 │   ├── algebra/             Result, Brand, absurd e pipe
 │   ├── domain/              tipos do domínio e seus construtores (locale, strata, facets, epistemic, identifiers)
 │   ├── i18n/                rotas (codec bijetivo), catálogos de mensagens com paridade de chaves
-│   ├── design/              tokens → CSS; simulação de discromatopsia (Machado et al., 2009); escalas φ
+│   ├── design/              tokens → CSS; modelo de discromatopsia (Machado et al., 2009) da verificação da paleta; escalas φ
 │   ├── latex/               macros, contadores, ambientes, referências cruzadas, exportação .tex
 │   ├── formulas/            acervo de fórmulas: analisador, registro (rótulos, conceitos, fontes), versão em palavras, JSON
 │   ├── bibliography/        analisador BibTeX (árvore sintática), modelo de referência, estilos NBR 6023/10520 e APA
-│   ├── lexicon/             TSV → trie → regex compilada; filtro de Bloom; casamento sobre nós de texto
+│   ├── lexicon/             TSV → trie → regex compilada; casamento sobre nós de texto; filtro de Bloom (previsto para as ferramentas de terminal, ainda sem uso)
 │   ├── abnt/                regras tipográficas e normativas como dados + aplicadores puros
 │   ├── ontology/            grafo SKOS tipado: topologia, medidas, reticulado, cena do mapa, JSON-LD
-│   ├── reading/             leitura não linear: transformação, recuperação, layout do argumento, rolagem
-│   ├── chrome/              moldura: navegação, preferências, paleta, atalhos, documentos sob demanda
-│   ├── labs/                laboratórios: eixos, escalas, caminhos, resumos em texto, codec do estado
+│   ├── reading/             leitura não linear: transformação, recuperação, sumário e signos do argumento, margem, memória, rolagem
+│   ├── chrome/              moldura: navegação, preferências, paleta, atalhos; sala de leitura e som; cartões e prancha da ponte
+│   ├── labs/                laboratórios: modelos, eixos, escalas, caminhos, codec do estado; vocabulary/ e
+│   │                        summary/ (vocabulário e alternativa em texto), um módulo por laboratório
 │   ├── web/                 JSON-LD seguro para páginas
 │   └── fold/                catamorfismos sobre árvores: contagem de palavras, tempo de leitura, grafo argumentativo
 ├── adapters/                Adaptadores que ligam o núcleo a ferramentas
 │   ├── unified/             estágios remark/rehype (um arquivo por estágio) + carregadores de contexto
 │   ├── astro/               i18n (BASE_URL), consultas de conteúdo, fontes, script pré-pintura
 │   └── wasm/                carregamento e invólucros tipados dos módulos WebAssembly
-├── islands/                 DOM: registry.ts + elements/ft-*.ts (custom elements sob demanda)
+├── islands/                 DOM: registry.ts + elements/ft-*.ts (custom elements sob demanda) + módulos de apoio
+│                            (lab-kit.ts, preferences-store.ts, sound-store.ts) + scenes/ (sala three.js, som)
 ├── views/                   composição de páginas (Astro), uma por tipo de rota
 ├── components/              componentes de apresentação (Astro, sem estado)
 ├── layouts/                 documento base
@@ -215,10 +217,12 @@ diretiva explícita > frontmatter > dicionário:
   medida de 66 caracteres. Hifenização por idioma (`lang`), desligável pelo leitor.
 - Espaço: potências de φ; coluna de leitura e coluna de margem na razão φ:1.
 - Tempo: durações em milissegundos de Fibonacci; toda animação tem estado final como padrão; preferências
-  do leitor sobrepõem as do sistema; _view transitions_ nativas entre páginas.
-- Cor: o projeto prevê verificar a paleta com `scripts/verify-palette.ts`, considerando contraste WCAG AAA para texto, APCA,
-  gama sRGB, separabilidade CIEDE2000 sob protanopia/deuteranopia/tritanopia e luminosidade monótona sob
-  acromatopsia. Cor nunca é o único portador de significado.
+  do leitor sobrepõem as do sistema; _view transitions_ nativas entre páginas, com a adesão em linha no
+  `<head>` de toda página, em que o título que o leitor segue passa da lista ao cabeçalho da sua página; a
+  página seguinte vem pré-renderizada por regras de especulação ([ADR 0015](adr/0015-navegacao-entre-obras.md)).
+- Cor: `scripts/verify-palette.ts` verifica a paleta em todo `pnpm check` (job `quality`): contraste WCAG AAA
+  para texto, APCA, gama sRGB, separabilidade CIEDE2000 sob protanopia/deuteranopia/tritanopia e luminosidade
+  monótona sob acromatopsia. Cor nunca é o único portador de significado.
 - Textura: ruído fractal discreto (feTurbulence) no fundo; nenhum gradiente linear.
 - Signos: cada dimensão de significado tem um repertório de formas próprio, e nenhum repertório empresta formas
   de outro. Um signo novo entra num repertório existente ou abre outro, descrito aqui.
@@ -265,12 +269,21 @@ diretiva explícita > frontmatter > dicionário:
 
 - Uma tag `ft-*` ⇔ um módulo `src/islands/elements/ft-*.ts` que chama `customElements.define`.
 - `src/islands/registry.ts` (único `<script>` global) importa cada módulo quando a tag se aproxima da viewport.
+- Os módulos de apoio que não são elementos (o kit que os oito laboratórios importam, `lab-kit.ts`; os
+  armazéns `preferences-store.ts` e `sound-store.ts`) ficam na raiz de `src/islands/`, fora do glob do
+  registro: ali, um módulo que não é elemento ganharia um carregador que nenhuma tag chama, e o empacotador
+  montaria, para esse `import()`, o objeto de namespace do módulo (o kit pesava 0,2 KiB a mais em gzip por isso).
+- O que os oito laboratórios dividem (o kit e a tabela de parâmetros, `src/core/labs/widgets.ts`) importa só o
+  vocabulário de cada laboratório (`src/core/labs/vocabulary/`: alfabeto, limites, valor padrão), nunca um
+  modelo: o empacotador põe cada módulo num único pedaço, com toda exportação que alguma página usa, e um
+  modelo importado por eles iria para o pedaço que todo laboratório baixa. Pelo mesmo motivo, a alternativa em
+  texto de cada laboratório tem módulo próprio (`src/core/labs/summary/`).
 - Todo elemento tem conteúdo de fallback útil sem JavaScript, respeita `--motion`, é operável por teclado e
   anuncia resultados relevantes em `aria-live="polite"`.
 - Lógica não trivial (layout de grafo, mapeamentos de rolagem, easing) fica no núcleo e é testada.
 - Uma ilha que precisa de uma biblioteca pesada, ou de um motor que só serve a quem pediu, o importa de
   `src/islands/scenes/`, com `import()`, depois de decidir que vai usá-lo. Hoje há dois casos: a cena da sala
-  de leitura (three.js, 137,2 KiB em gzip) e o motor do som da sala (Web Audio, 2,7 KiB).
+  de leitura (three.js, 139,6 KiB em gzip) e o motor do som da sala (Web Audio, 2,7 KiB).
 
 ## 8. Verificações
 

@@ -9,7 +9,7 @@
  * stage exports (frontmatter.crossrefs).
  */
 import { getCollection, render } from 'astro:content';
-import type { ConceptId, Label } from '../../core/domain/identifiers.ts';
+import type { Label } from '../../core/domain/identifiers.ts';
 import { LOCALES, type Locale } from '../../core/domain/locale.ts';
 import { buildFormulaRegistry, type Formula, type FormulaRegistry } from '../../core/formulas/index.ts';
 import { refText } from '../../core/latex/format.ts';
@@ -105,7 +105,3 @@ const load = async (): Promise<SiteFormulas> => {
 let cached: Promise<SiteFormulas> | undefined;
 
 export const siteFormulas = (): Promise<SiteFormulas> => (cached ??= load());
-
-/** The formula bound to a concept's notation, if any. */
-export const formulaOfConcept = async (id: ConceptId): Promise<Formula | undefined> =>
-  (await siteFormulas()).registry.byConcept.get(id);

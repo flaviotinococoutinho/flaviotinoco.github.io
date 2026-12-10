@@ -103,11 +103,6 @@ introdução e antes da primeira seção, é o roteiro: cada seção com o símb
 conclusão em peso maior, e o tempo de leitura de cada uma. Em **cada seção**, o símbolo e o rótulo do tipo ficam
 acima do título e, abaixo, os links "Apoia-se em: …" para as seções de que ela depende.
 
-Até 26/11/2026 havia também um mapa do argumento desenhado como grafo, fixo na coluna de margem. Ele repetia o
-sumário (os mesmos nós e tipos) e as linhas "Apoia-se em" (as mesmas arestas). Em sete dos oito ensaios a margem
-é das notas laterais, e o mapa aparecia ali recolhido, como um título solto sobre uma caixa vazia. Saiu ([plano
-de 26/11/2026](planos/2026-11-26-experiencia-de-leitura.md)).
-
 ## 2. Autoria (exemplos)
 
 ```markdown
@@ -220,9 +215,16 @@ Cabeçalho: marca do estrato (simplexo + rótulo + cor do estrato), título, sub
 cheio na posição; texto: a palavra e a faixa de probabilidade) e o tipo de evidência — e, quando a obra declara
 assistência de IA ou revisão pendente (declaração opcional, [guia editorial](guia-editorial.md) §3), o **aviso de
 procedência**. Resumo e palavras-chave segundo a
-ABNT NBR 6028:2021, 4.1.7 ("Palavras-chave: a; b; c."). O texto (`<article class="prose" lang>`), o histórico de
-revisões (`<details>`), os conceitos discutidos e "Próximo na ponte" (ensaios e laboratórios do estrato seguinte)
-fecham a página.
+ABNT NBR 6028:2021, 4.1.7 ("Palavras-chave: a; b; c."). Depois do texto (`<article class="prose" lang>`) a página
+conduz ([ADR 0015](adr/0015-navegacao-entre-obras.md)):
+
+- "Continue a leitura": **uma** próxima leitura no estrato seguinte da ponte, a obra mais próxima pelo conceito,
+  com o motivo da proximidade. Seguem até três obras próximas de qualquer estrato. No fim da ponte, o aviso de
+  que ela termina ali.
+- O caminho de leitura: a posição do ensaio na ponte ("Ensaio 3 de 8 na ponte") e o anterior e o seguinte, com
+  `rel="prev"` e `rel="next"`.
+
+Fecham a página os conceitos discutidos e o histórico de revisões (`<details>`).
 
 Linha de progresso: um filete no topo que mede o progresso **no artigo**, não na página. É decorativa e
 escondida das tecnologias assistivas (`aria-hidden`): quem usa leitor de tela já tem a posição pelos títulos,

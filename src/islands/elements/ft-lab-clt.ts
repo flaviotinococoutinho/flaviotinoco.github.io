@@ -12,11 +12,11 @@ import { binEdges, CLT_RANGE, histogramDensity, ksDistance, normalPdf, supportBo
 import { fixed, upTo } from '../../core/labs/format.ts';
 import { barsPath, functionPath } from '../../core/labs/path.ts';
 import { linearScale } from '../../core/labs/scale.ts';
-import { cltSummary } from '../../core/labs/summary.ts';
+import { cltSummary } from '../../core/labs/summary/clt.ts';
 import { ticksWithin } from '../../core/labs/ticks.ts';
 import type { Widget } from '../../core/labs/widgets.ts';
 import { loadDynamics, type DynamicsKernel } from '../../adapters/wasm/dynamics.ts';
-import { drawAxes, html, LabElement, legend, plot, svg, ticks } from './ft-lab-kit.ts';
+import { drawAxes, html, LabElement, legend, plot, svg, ticks } from '../lab-kit.ts';
 
 const W = 640;
 const H = 320;

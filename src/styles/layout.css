@@ -2,7 +2,7 @@
  * Spatial system.
  *
  * Wide screens: a reading column of one measure and a margin column in the
- * ratio φ : 1 (sidenotes, argument map, figures that "breathe out").
+ * ratio φ : 1 (sidenotes, figures that "breathe out").
  * Narrow screens: a single column; marginalia fold into the text flow.
  * Components size themselves with container queries, not the viewport.
  */

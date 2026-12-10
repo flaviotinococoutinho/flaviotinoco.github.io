@@ -47,6 +47,9 @@ import {
   roomMode,
   startTier,
   CANDLE_STUB,
+  CLOTH_CHROMA,
+  CLOTH_LIFT,
+  clothOf,
   GUST_DECAY_SECONDS,
   KINDLE_SECONDS,
   RAIN_FLOOR,
@@ -63,6 +66,7 @@ import {
   type RoomEnvironment,
   type ShelfBook,
 } from '../../../src/core/chrome/room.ts';
+import { oklchToSrgb, srgbToOklch } from '../../../src/core/design/oklch.ts';
 import { STRATA } from '../../../src/core/domain/strata.ts';
 
 const environment: fc.Arbitrary<RoomEnvironment> = fc.record({
@@ -608,4 +612,61 @@ describe('where the room can be seen', () => {
       if (Number.isFinite(scrollY) && scrollY >= 0) expect(d).toBeLessThanOrEqual(scrollY);
     },
   );
+});
+
+describe('the cloth of the covers', () => {
+  const unit = fc.double({ min: 0, max: 1, noNaN: true });
+  const rgb = fc.tuple(unit, unit, unit);
+
+  test.prop([rgb, rgb])(
+    "takes the stratum's hue, the wood's lightness lifted, a bookcloth's chroma at most, inside the gamut",
+    (stratum, wood) => {
+      const cloth = clothOf(stratum, wood);
+      for (const x of cloth) {
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(x).toBeLessThanOrEqual(1);
+      }
+      const [l, c, h] = srgbToOklch(cloth);
+      const [, sc, sh] = srgbToOklch(stratum);
+      const [wl] = srgbToOklch(wood);
+      expect(Math.abs(l - Math.min(1, wl + CLOTH_LIFT))).toBeLessThan(1e-4);
+      expect(c).toBeLessThanOrEqual(CLOTH_CHROMA + 1e-4);
+      if (sc > 0.02 && c > 0.01) expect(Math.abs(((h - sh + 540) % 360) - 180)).toBeLessThan(0.5);
+    },
+  );
+
+  it('keeps the lifted lightness of the wood near black, where the cube root magnifies any clamp', () => {
+    // Found by the property above (seed 354963676): the bisection of toGamut accepted colours 10⁻⁶ outside the
+    // gamut, and the clamp of oklchToSrgb moved the lightness by 1.00001 × 10⁻⁴.
+    for (const [stratum, wood] of [
+      [
+        [1.3356193795955105e-63, 2.2815187348426295e-66, 0],
+        [0, 0, 0],
+      ],
+      [
+        [0, 0, 1],
+        [0, 0, 0],
+      ],
+      [
+        [1, 0, 0],
+        [0.01, 0.01, 0.01],
+      ],
+      [
+        [0, 1, 0],
+        [0.02, 0.015, 0.01],
+      ],
+    ] as const) {
+      const [l] = srgbToOklch(clothOf(stratum, wood));
+      expect(Math.abs(l - (srgbToOklch(wood)[0] + CLOTH_LIFT))).toBeLessThan(1e-6);
+    }
+  });
+
+  it('keeps the covers dark in the dark room, whatever the stratum colour set for text on dark paper', () => {
+    const darkWood = oklchToSrgb([0.3, 0.04, 55]);
+    for (const text of [oklchToSrgb([0.82, 0.08, 265]), oklchToSrgb([0.8, 0.1, 160]), oklchToSrgb([0.78, 0.12, 35])]) {
+      const [l, c] = srgbToOklch(clothOf(text, darkWood));
+      expect(l).toBeLessThan(0.4);
+      expect(c).toBeGreaterThan(0.03);
+    }
+  });
 });

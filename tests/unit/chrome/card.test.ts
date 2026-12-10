@@ -1,5 +1,6 @@
 /**
- * Share cards (src/core/chrome/card.ts) and the OKLCH → sRGB conversion they use (src/core/design/oklch.ts).
+ * Share cards (src/core/chrome/card.ts) and the OKLCH ↔ sRGB conversions they and the reading room use
+ * (src/core/design/oklch.ts), with colorjs.io as the reference: the inverse, the gamut test, the gamut mapping.
  */
 import Color from 'colorjs.io';
 import { describe, expect, it } from 'vitest';
@@ -23,7 +24,7 @@ import {
   type CardPalette,
 } from '../../../src/core/chrome/card.ts';
 import { viewOf } from '../../../src/core/chrome/plate.ts';
-import { hexOf, oklchToSrgb } from '../../../src/core/design/oklch.ts';
+import { hexOf, inSrgb, oklchToSrgb, srgbToOklch, toGamut } from '../../../src/core/design/oklch.ts';
 import { STRATA } from '../../../src/core/domain/strata.ts';
 import { thumbnail } from '../../../src/core/labs/thumbnails.ts';
 
@@ -92,6 +93,63 @@ describe('OKLCH → sRGB', () => {
   ])('always gives a well-formed hex colour, clamping what is out of gamut', (l, c, h) => {
     expect(hexOf([l, c, h])).toMatch(/^#[0-9a-f]{6}$/);
   });
+});
+
+describe('sRGB → OKLCH, and the sRGB gamut', () => {
+  const unit = fc.double({ min: 0, max: 1, noNaN: true });
+  /** The angle between two hues, in degrees. */
+  const turn = (a: number, b: number): number => Math.abs(((a - b + 540) % 360) - 180);
+
+  test.prop([unit, unit, unit])('agrees with colorjs.io', (r, g, b) => {
+    const [l, c, h] = srgbToOklch([r, g, b]);
+    const [el = 0, ec = 0, eh = 0] = new Color('srgb', [r, g, b]).to('oklch').coords.map((x) => x ?? 0);
+    expect(Math.abs(l - el)).toBeLessThan(1e-4);
+    expect(Math.abs(c - ec)).toBeLessThan(1e-4);
+    if (ec > 0.02) expect(turn(h, eh)).toBeLessThan(0.1);
+    expect(h).toBeGreaterThanOrEqual(0);
+    expect(h).toBeLessThan(360);
+  });
+
+  test.prop([unit, unit, unit])('is undone by oklchToSrgb', (r, g, b) => {
+    const back = oklchToSrgb(srgbToOklch([r, g, b]));
+    // The matrices of oklchToSrgb are computed from those of srgbToOklch, so what is left is the sRGB transfer
+    // function's own seam: its two pieces meet only to 3 × 10⁻⁸ at 0.04045 (IEC 61966-2-1).
+    [r, g, b].forEach((x, i) => expect(Math.abs((back[i] ?? Number.NaN) - x)).toBeLessThan(1e-7));
+  });
+
+  const oklch = fc.tuple(
+    fc.double({ min: -0.2, max: 1.2, noNaN: true }),
+    fc.double({ min: 0, max: 0.5, noNaN: true }),
+    fc.double({ min: 0, max: 359.99, noNaN: true }),
+  );
+
+  test.prop([oklch])('inSrgb agrees with colorjs.io wherever the colour is not on the boundary', ([l, c, h]) => {
+    const linear = new Color('oklch', [l, c, h]).to('srgb-linear').coords.map((x) => x ?? Number.NaN);
+    fc.pre(linear.every((x) => Math.abs(x) > 1e-4 && Math.abs(x - 1) > 1e-4));
+    expect(inSrgb([l, c, h])).toBe(linear.every((x) => x >= 0 && x <= 1));
+  });
+
+  test.prop([oklch])(
+    'toGamut lands in the gamut at the same lightness (clamped) and hue, with no more chroma',
+    ([l, c, h]) => {
+      const [gl, gc, gh] = toGamut([l, c, h]);
+      expect(inSrgb([gl, gc, gh])).toBe(true);
+      expect(gl).toBe(Math.min(1, Math.max(0, l)));
+      expect(gh).toBe(h);
+      expect(gc).toBeLessThanOrEqual(c);
+    },
+  );
+
+  test.prop([oklch])(
+    'toGamut keeps a colour in the gamut, and otherwise all the chroma the gamut allows',
+    ([l, c, h]) => {
+      const lightness = Math.min(1, Math.max(0, l));
+      const [, gc] = toGamut([l, c, h]);
+      if (inSrgb([lightness, c, h])) expect(gc).toBe(c);
+      // Where the gamut is not a sliver (very dark or very light), a thousandth more chroma leaves it.
+      else if (lightness > 0.1 && lightness < 0.95) expect(inSrgb([lightness, gc + 1e-3, h])).toBe(false);
+    },
+  );
 });
 
 describe('truncate', () => {

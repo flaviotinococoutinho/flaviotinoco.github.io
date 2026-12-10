@@ -1,6 +1,6 @@
 # Sala de leitura — 15/11/2026
 
-- Status: executado na branch `flavio/vibrant-hamilton-wowk2z`; aguarda revisão do autor
+- Status: executado e mesclado ([PR #50](https://github.com/flaviotinococoutinho/flaviotinoco.github.io/pull/50), 16/11/2026)
 - Autor: Flávio Tinoco (execução assistida por IA, Claude)
 - Relacionados: [ADR 0014](../adr/0014-sala-de-leitura.md); [requisitos não funcionais](../requisitos-nao-funcionais.md) §1
 

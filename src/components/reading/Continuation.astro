@@ -1,0 +1,87 @@
+---
+/**
+ * The end of an essay leads on (src/core/reading/continuation.ts): one next reading on the bridge, as a card
+ * with its stratum (simplex glyph + label), title, description, form, reading time and why it is close; a link
+ * to the whole target stratum when it holds more; then the other works closest to the essay, each with its
+ * reason. At the end of the bridge it says so and lists only the closest works. Stateless: the data comes
+ * from essayEnd (end.ts). Every title here appears once on the page, so each one morphs into the heading of
+ * its page when followed (ADR 0015).
+ */
+import type { Locale } from '../../core/domain/locale.ts';
+import type { Stratum } from '../../core/domain/strata.ts';
+import { FORM_GLYPH } from '../../core/domain/facets.ts';
+import { morphAttributes, morphNameOfWork } from '../../core/chrome/transition.ts';
+import common from '../../core/i18n/catalogs/common.ts';
+import reading from '../../core/i18n/catalogs/reading.ts';
+import { formatNumber } from '../../core/i18n/messages.ts';
+import { href, useTranslations } from '../../adapters/astro/i18n.ts';
+import WorkItem from '../ontology/WorkItem.astro';
+import StratumLabel from './StratumLabel.astro';
+import type { EssayEnd } from './end.ts';
+
+export interface Props {
+  readonly locale: Locale;
+  /** The stratum of the essay that ends. */
+  readonly stratum: Stratum;
+  readonly end: EssayEnd;
+  /** Ids of the section heading and of the related works' heading (reserved in PAGE_IDS). */
+  readonly ids: { readonly title: string; readonly related: string };
+}
+const { locale, stratum, end, ids } = Astro.props;
+const t = useTranslations(reading, locale);
+const tc = useTranslations(common, locale);
+const { target, next, related } = end.continuation;
+const nextReason = next === null ? undefined : end.reasons.get(next.key);
+---
+
+{(next !== null || related.length > 0 || target === null) && (
+  <section class="continuation" aria-labelledby={ids.title}>
+    <h2 class="essay__footer-title" id={ids.title}>
+      {t('continue.title')}
+    </h2>
+    {target !== null && next !== null && (
+      <article class="continuation__next" data-stratum={next.stratum}>
+        <p class="continuation__eyebrow ui">
+          <StratumLabel stratum={target} locale={locale} quiet />
+          {t('bridge.next', { stratum: tc(`strata.${target}`) })}
+        </p>
+        <h3 class="continuation__title" {...morphAttributes(morphNameOfWork(next.key), 'title')}>
+          <a href={next.href}>{next.title}</a>
+        </h3>
+        <p class="continuation__description">{next.description}</p>
+        <p class="continuation__meta ui">
+          <span class="form-mark" data-form={next.kind}>
+            <svg class="form-mark__glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <use href={`#${FORM_GLYPH[next.kind]}`}></use>
+            </svg>
+            <span class="form-mark__label">{tc(`form.${next.kind}`)}</span>
+          </span>
+          {end.nextMinutes !== null && (
+            <span>{tc('reading.time', { minutes: formatNumber(locale, end.nextMinutes) })}</span>
+          )}
+        </p>
+        {nextReason !== undefined && <p class="continuation__reason">{nextReason}</p>}
+        {end.targetCount > 1 && (
+          <p class="continuation__all ui">
+            <a href={href({ kind: 'stratum', stratum: target }, locale)}>
+              {t('continue.all', { stratum: tc(`strata.${target}`), n: formatNumber(locale, end.targetCount) })}
+            </a>
+          </p>
+        )}
+      </article>
+    )}
+    {target === null && <p class="continuation__end">{t('continue.end', { stratum: tc(`strata.${stratum}`) })}</p>}
+    {related.length > 0 && (
+      <div class="continuation__related">
+        <h3 class="continuation__related-title" id={ids.related}>
+          {t('continue.related')}
+        </h3>
+        <ol class="related-works__list" role="list" aria-labelledby={ids.related}>
+          {related.map((w) => (
+            <WorkItem work={w} locale={locale} block="related-works" reason={end.reasons.get(w.key)} morph />
+          ))}
+        </ol>
+      </div>
+    )}
+  </section>
+)}

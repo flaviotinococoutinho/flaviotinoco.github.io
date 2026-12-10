@@ -5,7 +5,6 @@
  * nodes with schema:about → concept IRIs, never as skos:Concept.
  *
  *   backlinks         concept → works that list it in their `concepts` frontmatter;
- *   sharedConcepts    work → other works sharing at least `min` concepts;
  *   relatedWorks      work → the k most similar works by the best-match average
  *                     (BMA) of Lin similarities between their concept sets.
  *
@@ -54,21 +53,6 @@ export const backlinks = (works: readonly Work[]): ReadonlyMap<ConceptId, readon
   const out = new Map<ConceptId, Work[]>();
   for (const w of works) for (const c of new Set(w.concepts)) out.set(c, [...(out.get(c) ?? []), w]);
   return out;
-};
-
-export interface SharedWork {
-  readonly work: Work;
-  readonly shared: readonly ConceptId[];
-}
-
-/** Other works sharing at least `min` concepts with `target`, by number shared (desc), then key. */
-export const sharedConcepts = (target: Work, works: readonly Work[], min = 2): readonly SharedWork[] => {
-  const mine = new Set(target.concepts);
-  return works
-    .filter((w) => w.key !== target.key)
-    .map((w) => ({ work: w, shared: [...new Set(w.concepts)].filter((c) => mine.has(c)).sort(byCodeUnit) }))
-    .filter((s) => s.shared.length >= min)
-    .sort((a, b) => b.shared.length - a.shared.length || byCodeUnit(a.work.key, b.work.key));
 };
 
 /** Best-match average of Lin similarity between two concept sets (0 when either is empty). */

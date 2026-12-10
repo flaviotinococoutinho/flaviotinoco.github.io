@@ -3,7 +3,8 @@
 - **Estado:** Aceito; a composição e as cores aguardam revisão do autor
 - **Data:** 2026-11-15; revisto em 2026-11-16 (desligada por padrão, interruptor no ensaio, repouso, interação;
   depois, a mesa e a folha em CSS em todo ensaio; por fim, automática por padrão, controle só no painel e a
-  sala em todas as telas, na faixa acima da folha: decisão 18) e em 2026-11-22 (o som da sala: decisão 19)
+  sala em todas as telas, na faixa acima da folha: decisão 18), em 2026-11-22 (o som da sala: decisão 19) e em
+  2026-12-10 (os objetos modelados sobre objetos reais e o GLSL minificado: decisão 20)
 - **Escopo:** `src/core/chrome/room.ts`, `src/islands/elements/ft-reading-room.ts`,
   `src/islands/scenes/reading-room.ts`,
   `src/islands/preferences-store.ts`, `src/styles/components/room.css`, `src/views/EssayView.astro`,
@@ -12,11 +13,13 @@
   `tests/e2e/room.spec.ts`; o som (decisão 19): `src/core/chrome/sound.ts`, `src/core/chrome/sound-synth.ts`,
   `src/islands/elements/ft-room-sound.ts`, `src/islands/scenes/room-sound.ts`, `src/islands/sound-store.ts`,
   `src/islands/elements/ft-preferences.ts`, `src/core/chrome/preferences-form.ts`,
-  `tests/unit/chrome/sound.test.ts`, `tests/e2e/sound.spec.ts`
+  `tests/unit/chrome/sound.test.ts`, `tests/e2e/sound.spec.ts`; os objetos (decisão 20):
+  `src/core/design/oklch.ts`, `src/adapters/astro/glsl.ts`, `astro.config.ts`, `tests/unit/adapters/glsl.test.ts`
 - **Relacionados:** ADR 0001 (núcleo funcional), ADR 0004 (cor verificável), ADR 0009 (moldura sob demanda);
   [requisitos não funcionais](../requisitos-nao-funcionais.md) §1 e §2;
   [plano de 15/11/2026](../planos/2026-11-15-sala-de-leitura.md);
-  [plano de 22/11/2026](../planos/2026-11-22-som-da-sala.md)
+  [plano de 22/11/2026](../planos/2026-11-22-som-da-sala.md);
+  [plano de 10/12/2026 (vela e objetos)](../planos/2026-12-10-vela-e-objetos.md)
 
 ## Contexto
 
@@ -70,16 +73,20 @@ O site tem restrições que a cena precisa respeitar, todas verificadas por máq
 
 3. **three.js entra como dependência, isolado num pedaço sob demanda.** `three@0.187.0`, versão fixada (a
    biblioteca não segue versionamento semântico), importado só por `src/islands/scenes/reading-room.ts` com
-   importações nomeadas. O pedaço pesa 137,2 KiB em gzip; o elemento que decide carregá-lo, 6,0 KiB (15/11:
-   135,3 e 3,9; a diferença é a interação da decisão 16 e as regiões e a faixa da decisão 18).
+   importações nomeadas. O pedaço pesa 139,6 KiB em gzip; o elemento que decide carregá-lo, 4,7 KiB, mais
+   2,5 KiB do modelo da sala (`src/core/chrome/room.ts`, com a conversão OKLCH das cores da decisão 20), num
+   pedaço que o elemento divide com o som e a cena (10/12, já com o Rolldown 1.4, que tirou 0,2 KiB da cena;
+   antes, 137,2 e 6,0 com o modelo dentro do
+   elemento; 15/11: 135,3 e 3,9, antes da interação da decisão 16 e das regiões e da faixa da decisão 18).
 
 4. **A cena é procedural: nenhum arquivo além do código.** Veios da madeira, reboco, chuva e chama são
    _shaders_ de fragmento. Não há sistema de luzes, mapas de sombra nem pós-processamento: uma luz pontual
    analítica (a vela, Lambert com decaimento pelo inverso do quadrado) e um termo de área (a janela) são
    avaliados no _shader_ de cada material, com uniformes compartilhados; as sombras são de contato,
-   analíticas. São cerca de doze chamadas de desenho por calha: mesa, parede, janela, vela, poça de cera,
-   pavio, castiçal, o simplexo, uma `InstancedMesh` com todas as caixas (livros, prateleiras, peitoril,
-   aparadores), uma nuvem de pontos (poeira) e dois quadriláteros aditivos (chama e halo). Padrões mais
+   analíticas. São cerca de vinte chamadas de desenho por calha (decisão 20): mesa, parede, janela, a cera,
+   o pavio, as peças do castiçal, o simplexo, uma `InstancedMesh` com os livros e outra com as peças de
+   madeira (prateleiras, mãos-francesas, peitoril, guarnições), uma nuvem de pontos (poeira) e dois
+   quadriláteros aditivos (chama e halo). Padrões mais
    finos que um pixel se desfazem pela derivada em espaço de tela, em vez de produzir _moiré_.
 
 5. **Só o que a página deixa à vista é sombreado.** `roomRegions` (puro) devolve, a cada quadro, até quatro
@@ -172,7 +179,7 @@ O site tem restrições que a cena precisa respeitar, todas verificadas por máq
     | passar perto da chama          | ela se inclina com o ar que a mão move (`breath`, somado à corrente da rolagem em `gust`)          |
     | passar sobre a janela          | o vidro embaçado se limpa por onde a mão passou e embaça de novo em segundos (`refog`)             |
     | apontar um livro               | ele sai da estante, com o título num papel ao lado; o cursor vira mão                              |
-    | clicar no livro                | abre a obra (com tecla modificadora, numa aba nova)                                                |
+    | clicar no livro                | abre a obra do livro nomeado (com tecla modificadora, numa aba nova)                               |
     | tocar um livro (tela de toque) | o primeiro toque o nomeia; o segundo, no mesmo livro, abre a obra                                  |
 
     Os títulos e os endereços vêm de `/<lang>/shelf.json`, baixado só depois que a sala acende; a lista é a
@@ -181,6 +188,14 @@ O site tem restrições que a cena precisa respeitar, todas verificadas por máq
     `aria-hidden`, e as obras da estante estão no índice de ensaios e na paleta de comandos, pelo teclado.
     Com movimento reduzido o livro sai num quadro só, e não há paralaxe, corrente de ar nem embaçado. No toque
     não existe "passar sobre": por isso o nome vem antes da navegação, e um toque errado na faixa, perto do cabeçalho, não leva o leitor para outra obra. Pela mesma razão o olho não acompanha o dedo: se acompanhasse, a estante deslizaria sob ele entre o toque que nomeia e o que abre.
+
+    Com o mouse a mesma regra vem por outro caminho (10/12): o livro é escolhido onde a mão se move e continua
+    escolhido enquanto ela repousa, e o clique abre o livro nomeado, sem testar o acerto de novo. A sala se
+    move sob a mão parada — o olho ainda a acompanha por um instante, e um governador esgotado aquieta a sala
+    e devolve o olho ao lugar —, então um livro escolhido na borda pode escorregar de sob o ponteiro: com um
+    novo teste de acerto no clique, o rótulo sumia e o clique não abria nada (uma falha intermitente do e2e
+    sob carga; o teste novo a reproduz sempre). Só o leitor muda a escolha: a mão, ou a página rolada sob ela,
+    e então vale o livro sob a mão no quadro seguinte à rolagem.
 
 17. **O ambiente rústico vale para todo leitor; a cena é a versão acesa.** Pedido do autor em 16/11
     ("aplique o ambiente rústico"), depois de a cena ficar desligada por padrão. Em todo ensaio, o artigo é uma
@@ -277,6 +292,49 @@ O site tem restrições que a cena precisa respeitar, todas verificadas por máq
       na latência do clique (INP); em etapas, nenhuma tarefa longa (> 50 ms) aparece depois do clique no
       Chromium. O painel cresce 0,9 KiB (de 7,0 para 7,9 KiB em gzip).
 
+20. **Os objetos são modelados sobre objetos reais.** Pedido do autor depois da direção de arte de 30/11: "imagem
+    da vela e itens gráficos estão precários. Use referências externas, shapes e texturas definidas". Cada
+    objeto passou a ter um modelo e uma referência, e não uma primitiva com ruído:
+    - **O castiçal** é de latão torneado: prato de borda enrolada, haste com nó, bocal com arandela e alça em
+      anel. O modelo é o castiçal de estanho de Ostrander & Norris (Nova York, 1848–50, Brooklyn Museum).
+    - **A cera** é moldada no _shader_ de vértices por um modelo de escorridos (`WAX_SHAPE`). Em volta do
+      pavio há um copo, com um entalhe por onde a cera transbordou. O escorrido recente sai do entalhe e
+      termina numa gota. Os antigos se formaram em bordas por onde a vela já passou, estratificados entre a
+      altura inteira e o toco: cada um aparece quando a borda desce abaixo de onde ele se formou e some quando
+      ela passa da gota. Uma vela nova tem um escorrido só; com a leitura, eles se acumulam e são consumidos.
+    - **A normal da cera** é calculada por pixel. Um escorrido é mais estreito que algumas linhas de
+      qualquer malha razoável (121 linhas, torno de 128 lados), então cada pixel é sombreado com a normal do
+      próprio perfil, por diferenças finitas de `WAX_SHAPE`, e escurece nas dobras (cavidade).
+    - **A luz na cera.** Perto do topo, a cera deixa passar a luz da chama, como translucidez (Barré-Brisebois
+      & Bouchard, GDC 2011).
+    - **O pavio e a chama.** O pavio é curvo e tem brasa na ponta. A chama tem as zonas descritas por Faraday
+      (_The Chemical History of a Candle_, 1861): base azul, zona escura de vapor em volta do pavio, zona
+      luminosa, ponta laranja e manto tênue. Dois tokens novos as colorem: `--room-flame-base` e `--room-ember`.
+    - **Os livros** são de capa dura: pastas maiores que o miolo, lombada arredondada, cabeça e pé gastos.
+      - Os ensaios são encadernados em couro, com nervos sobre os cordões da costura e filetes dourados, ou em
+        tecido, com filetes na cabeça e no pé. Têm painel de título, e alguns, o corte superior dourado.
+      - Os laboratórios são cadernos com etiqueta de papel.
+      - A cor do tecido (`clothOf`, OKLCH) toma do estrato só o matiz. A luminosidade é a da madeira,
+        um pouco acima, e o croma é o de um tecido tingido, levado ao gamut sRGB. A mistura anterior, feita em
+        sRGB, dava capas pálidas e acinzentadas no tema escuro.
+    - **A madeira** é maciça (Liu, Dong, Hašan & Marschner, _ACM TOG_ 35(6), 2016): anéis de crescimento em
+      volta de uma medula inclinada em relação à tábua, com lenho inicial e tardio, e a fibra ao longo da peça.
+    - **A janela** é de guilhotina e fica recuada na parede.
+      - O vão, o peitoril e o caixilho se deslocam uns contra os outros quando o olhar se move: a paralaxe de
+        um recesso, como no _interior mapping_ (van Dongen, CGI 2008).
+      - Atrás da chuva ficam as casas do outro lado da rua, na névoa. À noite, as janelas delas e três postes
+        se acendem, e a vela se reflete no vidro.
+    - **A luz** é Lambert no difuso e GGX no especular (Walter, Marschner, Li & Torrance, EGSR 2007), com o
+      Fresnel de Schlick e a visibilidade de Smith correlacionada pela altura. A rugosidade da janela é
+      alargada como a de uma luz de área (Karis, SIGGRAPH 2013).
+    - **O relevo** do reboco, dos veios e dos nervos é _bump mapping_ por derivadas em espaço de tela
+      (Mikkelsen, 2010), sem tangentes e sem texturas.
+    - **O peso.** Para caber no teto de 140 KiB sem subi-lo (decisão 14), um estágio da compilação
+      (`src/adapters/astro/glsl.ts`, plugin do Vite) minifica o GLSL dos literais marcados `/* glsl */`. O
+      minificador de JavaScript deixa esses literais intactos. O estágio tira os comentários e os espaços que
+      o compilador ignora e mantém os mesmos tokens, na mesma ordem, e as diretivas em linha própria (lei
+      testada com fast-check). Sem nenhum arquivo novo, a cena fica em 139,8 KiB.
+
 ## Alternativas consideradas
 
 | Alternativa                                           | Por que não                                                                                                                                                                                                                                          |
@@ -305,7 +363,7 @@ O site tem restrições que a cena precisa respeitar, todas verificadas por máq
   - A decisão de mostrar a sala é uma função pura, testada sem navegador.
   - Todo módulo sob demanda passa a ter teto de peso.
 - Negativas:
-  - Uma dependência de execução nova, de 137,2 KiB em gzip: onze vezes o orçamento de JavaScript inicial de
+  - Uma dependência de execução nova, de 139,6 KiB em gzip: onze vezes o orçamento de JavaScript inicial de
     uma página. Automática por padrão, é baixada em todo ensaio aberto num aparelho com placa gráfica e sem
     economia de dados, depois da primeira pintura, e fica em cache.
   - A faixa ocupa de 110 a 152 px da primeira tela de todo ensaio, com ou sem a cena: o título desce esse
@@ -331,12 +389,13 @@ O site tem restrições que a cena precisa respeitar, todas verificadas por máq
 
 | O quê                                                                                                                                                                                                                                                                                                                       | Onde                                   |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| Modo, qualidade, governador, calma, cintilação, calhas, estante, vela, chuva; ritmo, olho, corrente de ar da mão, embaçado, rótulos da estante; faixa, palco, regiões, deriva da rolagem (50 testes)                                                                                                                        | `tests/unit/chrome/room.test.ts`       |
+| Modo, qualidade, governador, calma, cintilação, calhas, estante, vela, chuva; ritmo, olho, corrente de ar da mão, embaçado, rótulos da estante; faixa, palco, regiões, deriva da rolagem; o pano dos livros em OKLCH (53 testes)                                                                                            | `tests/unit/chrome/room.test.ts`       |
 | Automática por padrão, e recusada no renderizador por software; preferência desligada ou modo de foco nunca pedem o pedaço da cena                                                                                                                                                                                          | `tests/e2e/room.spec.ts`               |
 | Acender a sala não move a folha nem o título                                                                                                                                                                                                                                                                                | idem                                   |
 | No celular a sala é a faixa: acesa, acima da folha, sem texto nela; um toque nomeia o livro e o segundo abre a obra; sem a faixa na tela, nenhum quadro                                                                                                                                                                     | idem                                   |
 | A sala desacelera e para com o leitor parado, e acorda quando ele se mexe                                                                                                                                                                                                                                                   | idem                                   |
 | Numa calha, o livro sob o ponteiro tem nome e o clique abre a obra; sobre a folha, nada responde                                                                                                                                                                                                                            | idem                                   |
+| O livro nomeado continua o que o clique abre enquanto a sala se move sob a mão parada (o olho que a acompanha, a sala que se aquieta)                                                                                                                                                                                       | idem                                   |
 | Sem a cena, em todo ensaio, nenhum glifo fica sobre a madeira nem na faixa; modo de foco e contraste aumentado tiram a mesa e a faixa                                                                                                                                                                                       | idem, um teste por ensaio              |
 | Com a sala ligada, nenhum glifo de nenhum ensaio fica fora da folha nem acima dela                                                                                                                                                                                                                                          | idem, um teste por ensaio              |
 | axe com a sala ligada, tema claro e escuro                                                                                                                                                                                                                                                                                  | idem                                   |

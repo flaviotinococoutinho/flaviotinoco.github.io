@@ -42,6 +42,7 @@ import {
   burn,
   calm,
   candleStrength,
+  clothOf,
   decodeShelf,
   decodeShelfLabels,
   eyeFor,
@@ -126,11 +127,8 @@ const srgbOf = (ctx: CanvasRenderingContext2D, color: string): Rgb => {
   return [r / 255, g / 255, b / 255];
 };
 
-const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
-  a[0] + (b[0] - a[0]) * t,
-  a[1] + (b[1] - a[1]) * t,
-  a[2] + (b[2] - a[2]) * t,
-];
+/** Is the document being prerendered (Prerendering Revamped: document.prerendering)? */
+const prerendering = (): boolean => (document as Document & { readonly prerendering?: boolean }).prerendering === true;
 
 const idle = (run: () => void): void => {
   if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 1500 });
@@ -196,8 +194,10 @@ class FtReadingRoom extends HTMLElement {
    * click opens a work only if that book was already named, so the first tap names it and the second opens it.
    */
   #tap: number | null = null;
-  /** The book under the pointer, the one drawn off the shelf, and how far out it is. */
+  /** The book named (chosen under the hand, #point), the one drawn off the shelf, and how far out it is. */
   #hover = -1;
+  /** The page scrolled since the last frame: the next one renames the book under a resting hand (#rename). */
+  #scrolled = false;
   #pulled = -1;
   #pull = 0;
   /** Titles and links of the books (/<lang>/shelf.json), fetched once the room is lit. */
@@ -250,6 +250,9 @@ class FtReadingRoom extends HTMLElement {
       );
     }
     document.addEventListener('visibilitychange', () => this.#schedule(), { signal });
+    // A prerendered page (speculation rules, ADR 0015) may never be shown: the device is probed and the scene
+    // fetched and drawn only once the reader opens it (#evaluate waits while the document is prerendering).
+    document.addEventListener('prerenderingchange', evaluate, { once: true, signal });
     // The reader moving wakes a resting room (pace); the listeners are passive and do nothing else.
     this.#input = performance.now();
     this.dataset['pace'] = this.#pace;
@@ -273,6 +276,7 @@ class FtReadingRoom extends HTMLElement {
       () => {
         this.#wake();
         this.#follow();
+        this.#scrolled = true;
         if (this.#mode !== 'still') return;
         // Reduced motion: the candle is a state, not an animation — one new frame once scrolling stops.
         clearTimeout(this.#settle);
@@ -332,22 +336,30 @@ class FtReadingRoom extends HTMLElement {
     );
   }
 
-  /** Is the event over the room, on the bare page (not on the paper, the header, a dialog or any content)? */
-  #inRoom(event: MouseEvent): boolean {
+  /**
+   * Is the viewport point (x, y), with `t` the element under it, over the room, on the bare page (not on the
+   * paper, the header, a dialog or any content)?
+   */
+  #inRoom(t: EventTarget | null, x: number, y: number): boolean {
     if (this.#room === null || this.#mode === 'off') return false;
-    const t = event.target;
     const bare =
       t === document.documentElement ||
       t === document.body ||
       t === this.#target ||
       (t instanceof Element && t.localName === 'main');
-    return bare && this.#regionAt(event.clientX, event.clientY) !== null;
+    return bare && this.#regionAt(x, y) !== null;
   }
 
+  /**
+   * The book is chosen where the hand moves and stays chosen while it rests. The room moves under a resting
+   * hand (the eye follows it for a moment longer; an exhausted governor stills the room and the eye returns to
+   * its place), so a book chosen at its edge can slide from under the pointer: the label keeps naming it, and
+   * a click opens it (#open). Only the reader moves the choice: the hand, or the page scrolled under it (#rename).
+   */
   #point(event: PointerEvent): void {
     if (event.type === 'pointerdown') this.#tap = event.pointerType === 'touch' ? this.#hover : null;
     const room = this.#room;
-    if (room === null || !this.#inRoom(event)) {
+    if (room === null || !this.#inRoom(event.target, event.clientX, event.clientY)) {
       this.#leave();
       return;
     }
@@ -357,8 +369,30 @@ class FtReadingRoom extends HTMLElement {
       before !== null && now > this.#pointerAt ? ((event.clientX - before.x) / (now - this.#pointerAt)) * 1000 : 0;
     this.#pointer = { x: event.clientX, y: event.clientY, hovers: event.pointerType !== 'touch' };
     this.#pointerAt = now;
-    const book = room.pointAt(event.clientX, event.clientY, this.#mode === 'live');
+    if (before === null || before.x !== event.clientX || before.y !== event.clientY) {
+      this.#name(room.pointAt(event.clientX, event.clientY, this.#mode === 'live'));
+    }
+    this.#placeLabel();
+  }
+
+  #name(book: number): void {
     this.#hoverTo(this.#labels[book] ? book : -1);
+  }
+
+  /**
+   * The page scrolled under a resting hand: once the room is drawn where the scroll left it, the book under
+   * the hand is the one named. A finger names by touching only (the book it named stays named until the next
+   * touch).
+   */
+  #rename(): void {
+    const room = this.#room;
+    const p = this.#pointer;
+    if (room === null || p === null || !p.hovers) return;
+    if (!this.#inRoom(document.elementFromPoint(p.x, p.y), p.x, p.y)) {
+      this.#leave();
+      return;
+    }
+    this.#name(room.pointAt(p.x, p.y, false));
     this.#placeLabel();
   }
 
@@ -407,11 +441,15 @@ class FtReadingRoom extends HTMLElement {
     label.style.transform = `translate(${String(x)}px, ${String(y)}px)`;
   }
 
-  /** A click on a book opens the work (with a modifier key, in a new tab). */
+  /**
+   * A click opens the work of the book named, the one the label shows (with a modifier key, in a new tab). No
+   * new hit test: the room may have moved under the resting hand since the book was chosen (#point).
+   */
   #open(event: MouseEvent): void {
-    const room = this.#room;
-    if (room === null || event.button !== 0 || event.defaultPrevented || !this.#inRoom(event)) return;
-    const book = room.pointAt(event.clientX, event.clientY, false);
+    if (event.button !== 0 || event.defaultPrevented || !this.#inRoom(event.target, event.clientX, event.clientY)) {
+      return;
+    }
+    const book = this.#hover;
     const label = this.#labels[book] ?? null;
     if (label === null || (this.#tap !== null && this.#tap !== book)) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey) window.open(label.href, '_blank', 'noopener');
@@ -502,7 +540,7 @@ class FtReadingRoom extends HTMLElement {
   }
 
   #evaluate(): void {
-    if (this.#canvas === null || this.#lost) return;
+    if (this.#canvas === null || this.#lost || prerendering()) return;
     this.#measure();
     const mode = this.#decide();
     this.dataset['stage'] = this.#stage;
@@ -614,9 +652,10 @@ class FtReadingRoom extends HTMLElement {
       wood,
       glass: token('--room-glass'),
       flame: token('--room-flame'),
+      flameBase: token('--room-flame-base'),
+      ember: token('--room-ember'),
       wax: token('--room-wax'),
-      // Cloth covers: the hue of each stratum, worn halfway towards the wood.
-      covers: STRATA.map((s) => mix(token(`--stratum-${s}`), wood, 0.5)),
+      covers: STRATA.map((s) => clothOf(token(`--stratum-${s}`), wood)),
     };
     const theme = root.dataset['theme'];
     const night = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -736,6 +775,10 @@ class FtReadingRoom extends HTMLElement {
       pulled: this.#pulled,
       pull: this.#pull,
     });
+    if (this.#scrolled) {
+      this.#scrolled = false;
+      this.#rename();
+    }
   }
 }
 

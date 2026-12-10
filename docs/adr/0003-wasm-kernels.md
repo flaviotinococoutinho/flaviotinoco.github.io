@@ -2,14 +2,17 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-13
+- **Revised:** 2026-11-30 — the curl-noise flow field (`flow_init`, `flow_step`, `flow_segments_ptr`,
+  `flow_count`) left `dynamics.wasm` with the home page's particle field it drew
+  (`docs/planos/2026-11-26-experiencia-de-leitura.md`, `docs/planos/2026-11-30-coerencia.md`).
 - **Scope:** `wasm/**`, `scripts/build-wasm.mjs`, `src/adapters/wasm/**`, `src/wasm/`, `tests/unit/wasm/**`
 
 ## Context
 
 The site makes theorems tangible through interactive labs: the Fourier series and the Gibbs phenomenon,
 Nyquist–Shannon sampling and aliasing, Shannon's source-coding theorem (entropy and Huffman codes), chaos in the
-logistic map, the central limit theorem, and a subtle generative hero animation. These need tight numeric loops
-(FFTs, millions of map iterations, particle advection) that should run at frame rate on modest phones, and they
+logistic map and the central limit theorem. These need tight numeric loops (FFTs, millions of map iterations)
+that should run at frame rate on modest phones, and they
 must give the same answers as the mathematics stated beside them.
 
 The site also has to stay light (docs/arquitetura.md §2.7): static HTML, no UI framework, every behaviour loaded
@@ -62,8 +65,8 @@ Forces:
   aligned offset, growing memory with `memory.grow` when needed, or `0` on failure (alignment not a power of two,
   memory cannot grow, region would cross 4 GiB). `arena_reset()` rewinds `top` to `floor`; `arena_used()` reports
   `top − base`.
-- **Persistent blocks.** A kernel may _pin_ state so that `arena_reset` keeps it. Only the flow field does:
-  `flow_init` releases the **whole** arena, allocates its particle and segment buffers and pins them.
+- **Persistent blocks.** A kernel may _pin_ state so that `arena_reset` keeps it; no kernel does at present, and
+  every export is stateless between calls.
 - **Validated views.** A caller pointer `(ptr, len)` of `T` is accepted only if it is non-null, aligned to
   `T`, lies entirely in the live transient range `[floor, top)` and spans at most `isize::MAX` bytes; an output
   must not overlap any input (except where documented: `multiply` may write in place). Violations return `−4`
@@ -135,23 +138,19 @@ exported; `scripts/build-wasm.mjs` and the tests check the exact list).
 
 **`dynamics.wasm`** (`kernel-dynamics`)
 
-| Export                                                                                 | Definition and degenerate cases                                                                                                                                                                                                                                                               |
-| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `logistic_orbit(r, x0, n, out) -> i32`                                                 | `out[0] = x0`, `out[k+1] = r·out[k]·(1 − out[k])` (May 1976); `−4` unless `r ∈ [0, 4]`, `x0 ∈ [0, 1]`                                                                                                                                                                                         |
-| `logistic_lyapunov(r, x0, transient, n) -> f64`                                        | `λ = (1/n) Σ ln max(\|r(1 − 2x_k)\|, 1e−300)` after `transient` iterates (nats/iteration; `λ(4) = ln 2`); `NaN` for `n = 0` or invalid `r`, `x0`                                                                                                                                              |
-| `logistic_bifurcation(r_min, r_max, width, height, transient, iterations, out) -> u32` | `u32` density image, row-major, row 0 is `x = 1`; column `c` uses `r` at its pixel centre, iterates from the critical point `x = ½` (Feigenbaum 1978); returns the maximum count, `0` on error                                                                                                |
-| `lyapunov_curve(r_min, r_max, samples, transient, n, out) -> i32`                      | `λ` at the same pixel-centre `r` values, from `x = ½`                                                                                                                                                                                                                                         |
-| `lorenz(σ, ρ, β, dt, steps, x0, y0, z0, out) -> i32`                                   | classical RK4 of `ẋ = σ(y − x)`, `ẏ = x(ρ − z) − y`, `ż = xy − βz` (Lorenz 1963); `out` is `f32` `x, y, z` × `steps`, point 0 = start; `−4` if `dt ≤ 0`, non-finite input, or divergence (remaining points repeat the last finite one)                                                        |
-| `clt_histogram(seed_lo, seed_hi, terms, samples, bins, out) -> i32`                    | `z = (S − terms/2)/sqrt(terms/12)` of `S = Σ U_i`, `U = u32·2^−32` from **PCG32** (O'Neill 2014) seeded as `pcg32_srandom_r(seed, 54)`, `seed = seed_hi·2^32 + seed_lo`; `bins` `u32` bins over `[−4, 4)`; `−4` if `terms = 0`, `−1` if `bins = 0`                                            |
-| `noise3(x, y, z, seed) -> f64`                                                         | 3D simplex noise (Gustavson 2005) in `[−1, 1]`, deterministic; `NaN` for non-finite input                                                                                                                                                                                                     |
-| `flow_init(n, seed, width, height) -> i32`                                             | curl-noise field with `1 ≤ n ≤ 65536` particles over `[0, width) × [0, height)`; **releases the whole arena**, then pins its state                                                                                                                                                            |
-| `flow_step(t, dt, scale, speed) -> i32`                                                | `v = speed·(∂ψ/∂Y, −∂ψ/∂X)`, `ψ = noise3(x·scale, y·scale, t)` (Bridson, Hourihan & Nordenstam 2007), central differences (`1e−4` in noise space), explicit Euler; respawn when leaving the field or older than the lifetime; `−4` before `flow_init` or unless finite, `dt ≥ 0`, `scale > 0` |
-| `flow_segments_ptr() -> u32`                                                           | offset of the `f32` buffer `[x0, y0, x1, y1, alpha] × n` of the last step (`0` before `flow_init`)                                                                                                                                                                                            |
-| `flow_count() -> u32`                                                                  | `n` (`0` before `flow_init`)                                                                                                                                                                                                                                                                  |
+| Export                                                                                 | Definition and degenerate cases                                                                                                                                                                                                                    |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `logistic_orbit(r, x0, n, out) -> i32`                                                 | `out[0] = x0`, `out[k+1] = r·out[k]·(1 − out[k])` (May 1976); `−4` unless `r ∈ [0, 4]`, `x0 ∈ [0, 1]`                                                                                                                                              |
+| `logistic_lyapunov(r, x0, transient, n) -> f64`                                        | `λ = (1/n) Σ ln max(\|r(1 − 2x_k)\|, 1e−300)` after `transient` iterates (nats/iteration; `λ(4) = ln 2`); `NaN` for `n = 0` or invalid `r`, `x0`                                                                                                   |
+| `logistic_bifurcation(r_min, r_max, width, height, transient, iterations, out) -> u32` | `u32` density image, row-major, row 0 is `x = 1`; column `c` uses `r` at its pixel centre, iterates from the critical point `x = ½` (Feigenbaum 1978); returns the maximum count, `0` on error                                                     |
+| `lyapunov_curve(r_min, r_max, samples, transient, n, out) -> i32`                      | `λ` at the same pixel-centre `r` values, from `x = ½`                                                                                                                                                                                              |
+| `lorenz(σ, ρ, β, dt, steps, x0, y0, z0, out) -> i32`                                   | classical RK4 of `ẋ = σ(y − x)`, `ẏ = x(ρ − z) − y`, `ż = xy − βz` (Lorenz 1963); `out` is `f32` `x, y, z` × `steps`, point 0 = start; `−4` if `dt ≤ 0`, non-finite input, or divergence (remaining points repeat the last finite one)             |
+| `clt_histogram(seed_lo, seed_hi, terms, samples, bins, out) -> i32`                    | `z = (S − terms/2)/sqrt(terms/12)` of `S = Σ U_i`, `U = u32·2^−32` from **PCG32** (O'Neill 2014) seeded as `pcg32_srandom_r(seed, 54)`, `seed = seed_hi·2^32 + seed_lo`; `bins` `u32` bins over `[−4, 4)`; `−4` if `terms = 0`, `−1` if `bins = 0` |
+| `noise3(x, y, z, seed) -> f64`                                                         | 3D simplex noise (Gustavson 2005) in `[−1, 1]`, deterministic; `NaN` for non-finite input                                                                                                                                                          |
 
 PCG32 constants: multiplier `6364136223846793005`, increment `(stream << 1) | 1`, output
 `rotr(((s ⊕ (s ≫ 18)) ≫ 27), s ≫ 59)` of the old state; `clt_histogram` uses stream `54` (the reference demo, so
-`seed = 42` reproduces `0xa15c02b7, 0x7b47f409, …`), the flow field stream `0x00F10FF1`.
+`seed = 42` reproduces `0xa15c02b7, 0x7b47f409, …`).
 
 ### 4. Numerical choices worth knowing
 
@@ -169,8 +168,6 @@ PCG32 constants: multiplier `6364136223846793005`, increment `(stream << 1) | 1`
   amplitude `0.013007157182859354` (numerical maximisation, re-verified by an independent search), so the output
   spans `[−1, 1]` and is clamped only against rounding. Seeding hashes the seed with `lowbias32` and XORs its bytes
   into Perlin's permutation lookups; seed `0` is exactly the reference hash.
-- **Flow particles** are `f32 [x, y, age, life]`; lifetimes are uniform in `[2, 6)` time units, `alpha` fades in
-  and out over the first and last 20 % of each life, and a respawn emits a degenerate segment with `alpha = 0`.
 - **Logistic map** iterates are clamped to `[0, 1]` against rounding; the bifurcation image and the Lyapunov
   curve start from the critical point `x = ½`, which every stable cycle attracts (Singer 1978).
 
@@ -230,11 +227,9 @@ Median times (ms, Node 22 / V8, same machine) of representative workloads:
 | `logistic_bifurcation` 800 × 400, 300 + 300   | 1.80 | 1.77  | 2.31  |
 | `lorenz`, 100 000 RK4 steps                   | 2.32 | 2.82  | 2.88  |
 | `clt_histogram`, 12 terms × 200 000           | 4.33 | 4.32  | 10.12 |
-| 100 × `flow_step`, 2000 particles             | 38.3 | 36.5  | 51.7  |
 
 **Chosen: `opt-level = "s"` for the whole workspace.** It is the smallest on the wire (−10 % gzip vs `3`, −4 % vs
-`"z"`), the smallest raw in total, and as fast as `3` on the frame-critical paths (FFT, flow field, bifurcation,
-CLT); it is at most ~1.7× slower on sub-5 ms one-shot computations. `"z"` saves nothing on the wire and is up to
+`"z"`), the smallest raw in total, and as fast as `3` on the frame-critical paths (FFT, bifurcation, CLT); it is at most ~1.7× slower on sub-5 ms one-shot computations. `"z"` saves nothing on the wire and is up to
 2.3× slower. Re-measure when the toolchain or the kernels change.
 
 ## Consequences
@@ -247,7 +242,7 @@ Positive:
   cannot trap or corrupt memory (fuzzed by the test suite).
 - Correctness is checked three ways: Rust host tests of the plain functions; Vitest suites that run the built
   bytes against independent JavaScript references — several bit for bit (Lorenz RK4, PCG32/CLT histograms, the
-  bifurcation image, simplex noise, the curl-noise step) — and against analytic results (Parseval, Gibbs constant,
+  bifurcation image, simplex noise) — and against analytic results (Parseval, Gibbs constant,
   `λ(4) = ln 2`, CLRS's Huffman example, `C_BSC(0.11) ≈ ½`, …); and module-level checks (imports, exact exports,
   manifest integrity, size budget).
 
@@ -257,8 +252,6 @@ Negative and trade-offs:
   `build-wasm.mjs` and `modules.test.ts`, and this ADR. The exact-export checks make forgetting one a build error.
 - Pointers must come from `arena_alloc` since the last reset; callers cannot pass views of other memory. Callers
   using the raw exports must re-create typed-array views after any call that may grow memory (the wrappers do).
-- One flow field per module instance; `flow_init` invalidates every arena allocation (the TypeScript wrapper
-  refuses to call it inside `withArena`). Two hero animations on one page would have to share it.
 - `wasm-opt` is optional: builds without Binaryen are reproducible but a few percent larger.
 - The Vitest suites in `tests/unit/wasm/` exercise the **built** modules (`src/wasm/*.wasm`) through
   `pnpm test:wasm`. Hosts without Cargo validate the versioned artifacts; CI still rebuilds the Rust sources
@@ -273,9 +266,8 @@ Deviations from the original specification, with reasons:
   assert the attainable facts: peak < 1.025, within 2·10⁻³ of 1.02374, and a ≥ 7× smaller overshoot.
 - **Simplex noise kernel radius** `r² = 0.5` (not Gustavson's `0.6`) and exact normalisation, for continuity and
   a true `[−1, 1]` range (§4).
-- **`arena_reset` keeps pinned state.** It frees every transient allocation but not the flow field pinned by
-  `flow_init`; otherwise any scoped computation on `dynamics.wasm` (every wrapper call resets the arena) would
-  destroy the hero animation's particles. `flow_init` itself releases everything.
+- **`arena_reset` keeps pinned state.** It frees every transient allocation and nothing pinned; `reset_all`
+  releases everything. No kernel pins state at present.
 - **`clt_histogram` seed** is passed as two `u32` halves (`seed_lo`, `seed_hi`): JavaScript cannot pass an `i64`
   without `BigInt` glue, and the halves keep the ABI uniform. `DynamicsKernel.cltHistogram` accepts a number or a
   `bigint`.
@@ -293,8 +285,6 @@ Deviations from the original specification, with reasons:
 
 ## References
 
-- Bridson, R.; Hourihan, J.; Nordenstam, M. (2007). Curl-noise for procedural fluid flow. _ACM Transactions on
-  Graphics_ 26(3), 46.
 - Cooley, J. W.; Tukey, J. W. (1965). An algorithm for the machine calculation of complex Fourier series.
   _Mathematics of Computation_ 19(90), 297–301.
 - Elias, P. (1955). Coding for noisy channels. _IRE Convention Record_ 3(4), 37–46.

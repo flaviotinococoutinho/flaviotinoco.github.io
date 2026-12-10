@@ -1,6 +1,6 @@
 # Sala de leitura: quando aparece, onde, e respondendo à mão — 16/11/2026
 
-- Status: executado na branch `flavio/vibrant-hamilton-wowk2z`; aguarda revisão do autor
+- Status: executado e mesclado ([PR #55](https://github.com/flaviotinococoutinho/flaviotinoco.github.io/pull/55), 16/11/2026)
 - Autor: Flávio Tinoco (execução assistida por IA, Claude)
 - Relacionados: [ADR 0014](../adr/0014-sala-de-leitura.md), decisões 11, 15, 16, 17 e 18;
   [plano de 15/11/2026](2026-11-15-sala-de-leitura.md)

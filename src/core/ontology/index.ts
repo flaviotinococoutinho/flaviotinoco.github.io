@@ -109,11 +109,9 @@ export {
   bestMatchAverage,
   relatedWorks,
   relationReason,
-  sharedConcepts,
   shortTitleOf,
   type RelatedWork,
   type RelationReason,
-  type SharedWork,
   type Work,
   type WorkKind,
 } from './works.ts';

@@ -16,6 +16,7 @@
 import { getEntry, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { cardPath } from '../core/chrome/card.ts';
+import { morphAttributes, morphName } from '../core/chrome/transition.ts';
 import MathAssets from '../components/MathAssets.astro';
 import RelatedWorks from '../components/ontology/RelatedWorks.astro';
 import AbstractBlock from '../components/reading/AbstractBlock.astro';
@@ -89,7 +90,7 @@ const IDS = {
           <StratumLabel stratum={data.stratum} locale={locale} />
         </a>
       </p>
-      <h1 class="lab-page__title" id={IDS.title}>
+      <h1 class="lab-page__title" id={IDS.title} {...morphAttributes(morphName('lab', data.translationKey), 'heading')}>
         {data.title}
       </h1>
       <p class="lab-page__theorem">

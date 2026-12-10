@@ -91,10 +91,6 @@ const MODULES = {
     'lorenz',
     'clt_histogram',
     'noise3',
-    'flow_init',
-    'flow_step',
-    'flow_segments_ptr',
-    'flow_count',
   ],
 };
 

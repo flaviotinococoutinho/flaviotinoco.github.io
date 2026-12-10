@@ -26,10 +26,11 @@ próprio frontmatter.
 - Sala de leitura ([ADR 0014](docs/adr/0014-sala-de-leitura.md)): nos ensaios, uma cena three.js (mesa,
   estante, janela com chuva, vela) atrás do texto, que continua sobre uma folha opaca com os tokens de papel.
   A decisão de mostrá-la é uma função pura (`src/core/chrome/room.ts`): nada é baixado com economia de dados,
-  contraste aumentado ou renderizador por software; com movimento reduzido fica um quadro. A sala é calculada do site: a estante é o acervo (uma lombada por ensaio,
-  um caderno por laboratório, cor do estrato), a obra lida fica sobre a mesa sob o simplexo do seu estrato, a
-  vela queima com o progresso da leitura e a chuva cede no fim. Preferência `room` (automática por padrão,
-  ligada, desligada) no painel; tokens `--room-*`; dependência `three` 0.187.0, isolada num módulo sob demanda.
+  contraste aumentado ou renderizador por software; com movimento reduzido fica um quadro. A sala é calculada
+  do site: a estante é o acervo (uma lombada por ensaio, um caderno por laboratório, cor do estrato), a obra
+  lida fica sobre a mesa sob o simplexo do seu estrato, a vela queima com o progresso da leitura e a chuva cede
+  no fim. Preferência `room` (automática por padrão, ligada, desligada) no painel; tokens `--room-*`;
+  dependência `three` 0.187.0, isolada num módulo sob demanda.
 - Laboratório `pipeline` ("O pipeline"): um pipeline de ETL de até seis etapas sobre uma distribuição exata de
   144 vendas; depois de cada etapa, a informação mútua com a venda inteira e com uma pergunta escolhida pelo
   leitor, calculada por `information.wasm`, e a etapa em que a pergunta deixa de ser respondida
@@ -45,12 +46,14 @@ próprio frontmatter.
   sala de leitura começa tão gasta quanto o leitor a deixou.
 - Orçamentos: todo módulo do pacote do site passa a ter teto de 16 KiB em gzip, e a cena da sala de leitura,
   de 140 KiB (`pnpm check:budgets`).
-
-- Frentes temáticas e orientação de lugar digital na página inicial (`Frentes de investigação` com marcas
-  vetoriais estruturais para engenharia de software, otimização, sistemas de informação e filosofia aplicada;
-  destaque triplo para Laboratório, Ontologia e Fórmulas em palavras), marcação facetada de domínios nos cartões
-  e cabeçalhos de ensaio, linha de suspensão (`hangline`) nos ensaios e distinção geométrica por traço tracejado
-  para objeções dialéticas no mapa do argumento.
+- Página inicial, "Do que este site trata": as onze disciplinas em cinco frentes, geradas do modelo de escopo,
+  cada frente com o seu glifo, as suas disciplinas e a obra mais recente. A obra vem de um emparelhamento máximo
+  entre frentes e obras (algoritmo de caminhos aumentantes de Kuhn, `latestByAxis` em
+  `src/core/domain/scope.ts`): uma obra com disciplinas de duas frentes aparece numa só, nenhuma frente que tem
+  obras fica vazia, e obras do mesmo dia se ordenam pela chave de tradução, para que as duas línguas mostrem as
+  mesmas obras. A abertura ("Onze disciplinas em cinco frentes") é testada contra o modelo. Ao lado do
+  Laboratório e da Ontologia, um terceiro destaque: Fórmulas em palavras. Os domínios de cada obra aparecem nos
+  cartões e no cabeçalho do ensaio, que termina numa linha de suspensão (`hangline`).
 - Três novos ensaios bilíngues (`O registro não é a coisa`, `O ótimo é inimigo do prazo` e `Mudar sem quebrar`),
   onze conceitos SKOS (sistemas de informação, registro, transação, idempotência, lei de Amdahl, algoritmo de
   aproximação, complexidade essencial e acidental, camadas de ritmo, gramática visual, registro de decisão
@@ -70,9 +73,46 @@ próprio frontmatter.
   Preferência `sound`, desligada por padrão; começa no primeiro gesto do leitor na página, nunca ao carregar, e
   pausa com a aba oculta. Modelo e síntese puros (`src/core/chrome/sound.ts`, `sound-synth.ts`), motor Web Audio
   sob demanda (`src/islands/scenes/room-sound.ts`), ilha `ft-room-sound`.
+- Navegação entre obras ([ADR 0015](docs/adr/0015-navegacao-entre-obras.md);
+  [plano de 10/12/2026](docs/planos/2026-12-10-navegacao-entre-obras.md)):
+  - o fim do ensaio indica **uma** próxima leitura no estrato seguinte da ponte: a obra mais próxima pelo
+    conceito (similaridade de Lin, média do melhor par), com o motivo da proximidade. Seguem até três obras
+    próximas de qualquer estrato (`src/core/reading/continuation.ts`, `Continuation.astro`);
+  - o ensaio diz a sua posição no caminho de leitura ("Ensaio 3 de 8 na ponte"), com o anterior e o seguinte
+    (`ReadingPath.astro`, `rel="prev"` e `rel="next"`);
+  - o título que o leitor segue, com o ponteiro ou com o teclado, passa da lista ao cabeçalho da página
+    (transições de vista entre documentos, nomes por papel em `motion.css`). Trocar de idioma transforma o
+    cabeçalho na sua tradução;
+  - as páginas do site são pré-renderizadas com avidez `moderate`, por regras de especulação permitidas por
+    hash na política de segurança. A sala de leitura espera a ativação da página para começar.
 
 ### Alterado
 
+- Dependências: Astro 7.5 (Vite 8.4, Rolldown 1.4), KaTeX 0.19.1 (a versão fixada em `pnpm-workspace.yaml`
+  estava em 0.19.0, abaixo do `package.json`), satori 0.64, `@retorquere/bibtex-parser` 14, Vitest 5.1,
+  fast-check 4.11, ESLint 10.16, typescript-eslint 8.75, Prettier 3.10, Playwright 1.66 e `codeql-action`
+  4.39.4, no lugar dos PRs do Dependabot #66, #67 e #68. O TypeScript fica em 6.0.3, o maior que o
+  typescript-eslint 8.75 aceita (`< 6.1`). No site publicado: as faces de fallback das fontes passam a ser só a
+  regular, até o peso 500, e o navegador sintetiza negrito e itálico enquanto a fonte não chega, mais perto da
+  forma final do que o regular de antes; nos cartões de compartilhamento o texto se move até 2 px; o HTML é o
+  mesmo.
+- Laboratórios, o que cada página baixa: o kit sai de `src/islands/elements/` para `src/islands/lab-kit.ts`, ao
+  lado dos outros módulos de apoio (em `elements/`, o glob do registro lhe dava um carregador que nenhuma tag
+  chama, e o Rolldown 1.4 monta o objeto de namespace do módulo para esse `import()`; toda tag `ft-*` volta a
+  ser um arquivo de `elements/`, e todo arquivo de lá uma tag). A alternativa em texto de cada laboratório ganha
+  módulo próprio (`src/core/labs/summary/`), e o que a tabela de parâmetros lê dos laboratórios de flags e do
+  pipeline sai dos modelos (`src/core/labs/vocabulary/`): o pedaço que todo laboratório baixa deixa de levar as
+  frases dos outros sete e os dois modelos, e fica em 15,1 KiB em gzip (teto de 16). Cada página de laboratório
+  baixa de 2,6 a 3,8 KiB a menos em gzip.
+- Sala de leitura, objetos modelados sobre objetos reais ([ADR 0014](docs/adr/0014-sala-de-leitura.md), decisão
+  20; [plano de 10/12/2026](docs/planos/2026-12-10-vela-e-objetos.md)):
+  - a vela fica num castiçal de latão torneado, com copo e escorridos que se formam e são consumidos com a
+    leitura, normal da cera por pixel e chama nas zonas descritas por Faraday;
+  - os livros são de capa dura, em couro ou tecido, com nervos, filetes e douração, e a cor do estrato é
+    tomada em OKLCH (`clothOf`);
+  - a madeira é maciça, com anéis; a janela de guilhotina é recuada, com a rua atrás da chuva; a luz é GGX;
+  - o GLSL da cena é minificado na compilação (`src/adapters/astro/glsl.ts`), e a cena segue abaixo do teto
+    de 140 KiB.
 - Direção de arte ([plano de 30/11/2026](docs/planos/2026-11-30-direcao-de-arte.md)): as imagens do site passam a
   ser vistas de um só objeto, a construção do tetraedro dos estratos, um vértice por passo, em que cada aresta e face
   guarda a cor do estrato em que nasceu (`src/core/chrome/plate.ts`, prancha axonométrica com teste de face de
@@ -101,7 +141,6 @@ próprio frontmatter.
   por seção com pontilhado guia; `sectionWords` e `sectionMinutes`) e abre o corpo de todo ensaio, antes da
   epígrafe e do parágrafo de abertura (contrato editorial); o resumo segue a medida do texto; "Revisado em" leva ao
   histórico; no índice de ensaios, cada estrato mostra a pergunta-guia e o método, na margem nas telas largas.
-
 - Ambiente rústico em todo ensaio ([ADR 0014](docs/adr/0014-sala-de-leitura.md), decisão 17): o artigo é uma
   folha de papel no seu suporte de madeira, sobre uma mesa velha, só com CSS (`room.css`, `--wood-image` em
   `texture.css`): sem script, sem download, sem movimento. A sala em 3D é a versão acesa. A mesa dá lugar à cena
@@ -125,8 +164,6 @@ próprio frontmatter.
 - Faceta de domínio: `technology` passa a `information-technology`; entram `software-architecture`,
   `systems-design`, `systems-optimization` e `data-engineering`; quatro ensaios e treze conceitos foram
   reclassificados (sem mudança de prosa; a revisão está registrada em cada ensaio).
-- Página inicial: as "frentes de investigação" passam a ser geradas do modelo de escopo (cinco frentes, com
-  suas disciplinas e a obra mais recente de cada uma); os simplexos acompanham a seção da ponte.
 - Esquema de conteúdo: o `widget` de um laboratório deriva de `WIDGETS` (uma lista só).
 - Contrato editorial do corpus (`tests/unit/content/syntax.test.ts`): a data de publicação e a nota de
   proveniência combinadas valem só para os nove textos-semente (lista fechada, conferida nas duas línguas);
@@ -150,16 +187,28 @@ próprio frontmatter.
 - Laboratório "O pipeline": as duas barras de cada etapa (uma delas na cor dos links) passam a um indicador só,
   contorno e preenchimento; o preenchimento, a pergunta, nunca passa do contorno, a venda inteira, o que é a
   própria desigualdade do processamento de dados.
-- Página inicial: a obra "mais recente" de cada frente passa a vir de um emparelhamento máximo entre frentes e
-  obras (algoritmo de caminhos aumentantes de Kuhn, `latestByAxis` em `src/core/domain/scope.ts`): uma obra com
-  disciplinas de duas frentes aparece numa só ("Flags e estados" e "O pipeline" apareciam duas vezes cada), e
-  nenhuma frente que tem obras fica vazia. Obras do mesmo dia se ordenam pela chave de tradução, e não pelo
-  título traduzido, para que as duas línguas mostrem as mesmas obras.
 - Índice dos laboratórios: a abertura não diz mais quantos são nem de que áreas ("Seis laboratórios… de sinais,
-  informação, dinâmica e probabilidade" já eram oito, de mais áreas); cada cartão nomeia o seu resultado. A
-  abertura das frentes ("Onze disciplinas em cinco frentes") ganhou teste contra o modelo de escopo.
+  informação, dinâmica e probabilidade" já eram oito, de mais áreas); cada cartão nomeia o seu resultado.
 
 ### Removido
+
+- `Backlinks`, o que nenhuma página chamou desde que o componente entrou (19/10/2026): a variante por obra
+  ("Obras com conceitos em comum", com `sharedConcepts` e `SharedWork` no núcleo) e a seção com título própria,
+  com as três chaves de mensagens e os dois seletores CSS que só elas usavam. A página do conceito, a única que o
+  chama, continua com a mesma lista.
+
+- Sobras do que já tinha saído do site ([plano de 30/11/2026](docs/planos/2026-11-30-coerencia.md)):
+  - as funções do campo de partículas no núcleo `dynamics` (`flow_*`; recompilado: 10 435 → 7 701 bytes, os
+    outros dois núcleos idênticos byte a byte);
+  - a matriz SVG da simulação de discromatopsia;
+  - o papel de Toulmin do mapa do argumento;
+  - oito exportações, quatro seletores CSS e dezesseis chaves de mensagens sem uso.
+
+  A documentação passa a descrever o estado atual:
+  - o colofão sem o mapa do argumento;
+  - os ADRs 0003, 0004, 0006 e 0007 com o estado real;
+  - a árvore da arquitetura e as medições dos requisitos refeitas;
+  - os planos datados com o PR que os mesclou.
 
 - Recursos que não agregavam à leitura ([plano de 26/11/2026](docs/planos/2026-11-26-experiencia-de-leitura.md)):
   o mapa do argumento na margem (repetia o sumário e as linhas "Apoia-se em"; `ft-argument-map`,
@@ -170,6 +219,23 @@ próprio frontmatter.
 
 ### Corrigido
 
+- Régua de leitura: a faixa termina dentro da janela exatamente, e não só até o arredondamento. Em ponto
+  flutuante, (altura da janela − altura da faixa) + altura da faixa passa da janela por uma unidade na última
+  casa quando a faixa tem menos da metade da janela (lema de Sterbenz); `clampBand` sobe a faixa pela sobra
+  medida. O contraexemplo que o fast-check 4.11 achou virou teste.
+- Transição entre páginas: o Chromium a descartava em parte das navegações ("ViewTransition opt-in disabled";
+  16 de 74 do índice a um ensaio, depois de uma pausa do ponteiro sobre o link). Ele lia a adesão
+  `@view-transition` quando o `<body>` era inserido, antes de a folha de estilos chegar. A adesão passa a um
+  `<style>` em linha no `<head>` de toda página, permitido por hash: 0 de 24 nas mesmas condições. O e2e da
+  sala de leitura deixou de tolerar o erro ([ADR 0015](docs/adr/0015-navegacao-entre-obras.md), decisão 3).
+- Sala de leitura, o clique no livro ([ADR 0014](docs/adr/0014-sala-de-leitura.md), decisão 16): abre o livro
+  que o rótulo nomeia. Antes o clique testava o acerto de novo, e a sala se move sob a mão parada (o olho que a
+  acompanha, a sala que um governador esgotado aquieta). Um livro escolhido na borda escorregava de sob o
+  ponteiro, o rótulo sumia e o clique não abria nada. Um teste e2e reproduz o caso.
+- Conversão OKLCH → sRGB: as matrizes inversas são calculadas das diretas, e não copiadas com dez dígitos. A
+  ida e volta errava até 10⁻⁶ por componente; agora erra até 3 × 10⁻⁸, a emenda da própria função de
+  transferência sRGB. O mapeamento para o gamute devolve uma cor dentro dele sem tolerância: perto do preto a
+  raiz cúbica da luminosidade ampliava a sobra de 10⁻⁶ que a conversão cortava para 10⁻⁴ de luminosidade.
 - Ritmo das páginas: toda página começa à mesma distância do cabeçalho (`--space-3`) e termina à mesma
   distância do rodapé (`--space-4`), numa regra só de `layout.css`; antes o laboratório, a ontologia, as
   fórmulas e o glossário começavam colados ao cabeçalho e o escopo a 42 px.
@@ -177,7 +243,6 @@ próprio frontmatter.
   `--motion`), e não só a do sistema.
 - Sala de leitura: com a sala desligada no painel, ou com economia de dados sem pedido, o ensaio não reserva a
   faixa acima da folha (só empurraria o texto); a mesa continua.
-
 - Separadores "·" nas linhas de metadados (ensaio, cartões, listas de disciplinas, laboratório do pipeline): o
   ponto ficava antes do item seguinte e abria a linha quando ela quebrava, lido como marcador de lista; agora
   fica preso ao item anterior por um espaço não separável, e a quebra vem depois dele
@@ -185,9 +250,6 @@ próprio frontmatter.
   numa linha.
 - Laboratórios: o campo de texto pede o teclado numérico só quando o alfabeto é de dígitos; o histórico de eventos
   de "Flags e estados" e as etapas de "O pipeline" são letras, que o teclado numérico do celular não digita.
-- Mapa do argumento aberto (`ArgumentMap.astro`, `ft-argument-map.ts`): removido o elemento `<title>` redundante
-  dentro dos nós SVG cujo `aria-label` já nomeia o tipo e a seção, evitando concatenação duplicada do texto
-  visível na auditoria do critério 2.5.3 da WCAG 2.2 (`label-content-name-mismatch`).
 - Contraste dos blocos de código (WCAG 2.2, critério 1.4.3): os temas `github-light` e `github-dark` do Shiki
   desenhavam variáveis a 3,49:1 e comentários a 3,05:1. Os blocos passam ao tema tipográfico do site (em
   "Alterado"), com as duas tintas a 7:1 ou mais nos quatro esquemas; o teste de guarda

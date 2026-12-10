@@ -51,8 +51,6 @@ export type Diagnostic = {
   readonly span: Span;
 };
 
-export const START: Point = { line: 1, column: 1, offset: 0 };
-
 export const error = (code: DiagnosticCode, message: string, span: Span): Diagnostic => ({
   severity: 'error',
   code,

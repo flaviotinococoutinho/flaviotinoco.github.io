@@ -11,6 +11,8 @@ revisions:
     note: Gramática visual, grade hierárquica, semiótica diagramática e hospedagem em domínio próprio.
   - date: 2026-11-16
     note: Retirada a declaração de proveniência das obras, por decisão do autor.
+  - date: 2026-11-30
+    note: Retiradas as menções ao mapa do argumento, que saiu do site em 26/11; os diagramas descritos são os atuais.
 ---
 
 :::aside
@@ -33,9 +35,9 @@ Trata-se de uma escolha de coerência interna, não da afirmação de que φ sej
 
 ## Gramática visual, grade e lugar digital
 
-A disposição espacial combina a tipografia de livro defendida por Jan Tschichold — em que a forma recusa o ornamento gratuito para servir sem ruído à leitura contínua, distinguindo vozes por itálico e versaletes espaçados e marcando parágrafos sucessivos pelo recuo da primeira linha [@tschichold1991, p. 3-11, 105-116; @tschichold2006, p. 66-72] — com a grade hierárquica assimétrica descrita por Timothy Samara [@samara2023, p. 32-43]. Em telas largas, a coluna principal (φ) e a coluna de margem (1) partem de uma linha de suspensão comum (:foreign[hangline]{lang=en}) sob o cabeçalho do ensaio, preservando grande proporção da faixa lateral como espaço negativo ativo para que notas laterais e o mapa do argumento respirem como apartes parentéticos, sem competir com a prosa [@tschichold2006, p. 71; @riechers2024, p. 30-35; @hendel2013, p. 45-62].
+A disposição espacial combina a tipografia de livro defendida por Jan Tschichold — em que a forma recusa o ornamento gratuito para servir sem ruído à leitura contínua, distinguindo vozes por itálico e versaletes espaçados e marcando parágrafos sucessivos pelo recuo da primeira linha [@tschichold1991, p. 3-11, 105-116; @tschichold2006, p. 66-72] — com a grade hierárquica assimétrica descrita por Timothy Samara [@samara2023, p. 32-43]. Em telas largas, a coluna principal (φ) e a coluna de margem (1) partem de uma linha de suspensão comum (:foreign[hangline]{lang=en}) sob o cabeçalho do ensaio, preservando grande proporção da faixa lateral como espaço negativo ativo para que as notas laterais respirem como apartes parentéticos, sem competir com a prosa [@tschichold2006, p. 71; @riechers2024, p. 30-35; @hendel2013, p. 45-62].
 
-Nos sinais gráficos e nos diagramas, o projeto aplica a convergência entre a tríade semiótica de Peirce e a gramática visual contemporânea [@selby2023, p. 60-61, 85; @riechers2024, p. 108-139]: os simplexos carregam analogia estrutural icônica (ponto, segmento, triângulo, tetraedro), as marcas de seção e da ontologia operam como símbolos sempre acompanhados de rótulo verbal, e os mapas do argumento distinguem apoio construtivo de objeção dialética pela própria geometria do traço (contínuo contra tracejado), reservando pontas de seta a relações de dependência e transição [@christiansen2023, p. 66-67, 188-189]. Seguindo a arquitetura de lugares digitais de Jorge Arango [@arango2018, p. 26-31, 142-146], a navegação descarta fluxos cronológicos infinitos em favor de marcos estáveis de orientação — estrato, frentes temáticas, domínios facetados e conceitos permanentes da ontologia.
+Nos sinais gráficos e nos diagramas, o projeto aplica a convergência entre a tríade semiótica de Peirce e a gramática visual contemporânea [@selby2023, p. 60-61, 85; @riechers2024, p. 108-139]: os simplexos carregam analogia estrutural icônica (ponto, segmento, triângulo, tetraedro), as marcas de seção e da ontologia operam como símbolos sempre acompanhados de rótulo verbal, e os diagramas — o mapa da ontologia, a prancha da ponte — codificam a natureza de cada relação pela própria geometria do traço (contínuo, tracejado, pontilhado), reservando pontas de seta às relações dirigidas, como a dependência [@christiansen2023, p. 66-67, 188-189]. Seguindo a arquitetura de lugares digitais de Jorge Arango [@arango2018, p. 26-31, 142-146], a navegação descarta fluxos cronológicos infinitos em favor de marcos estáveis de orientação — estrato, frentes temáticas, domínios facetados e conceitos permanentes da ontologia.
 
 ## Cor
 
